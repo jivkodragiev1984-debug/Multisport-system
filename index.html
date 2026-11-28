@@ -496,18 +496,15 @@
   function openRestoreModal() { document.getElementById('restore-modal').classList.add('open'); }
   function closeRestoreModal() { document.getElementById('restore-modal').classList.remove('open'); }
   function applyBackupData(raw) {
-Използвайте кода внимателно.
-try { const parsed = JSON.parse(raw); if (Array.isArray(parsed.bets)) { bets = parsed.bets; saveAndRefresh(); closeRestoreModal(); alert('✅ Данните са възстановени!'); } else alert('❌ Невалиден формат.'); }
-catch (e) { alert('❌ Грешка при четене на файла.'); }
-}
-function restoreFromFile(e) { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = ev => applyBackupData(ev.target.result); r.readAsText(file); }
-function restoreFromText() { applyBackupData(document.getElementById('restore-text-input').value.trim()); }
-function openInstallModal() { document.getElementById('install-modal').classList.add('open'); }
-function closeInstallModal() { document.getElementById('install-modal').classList.remove('open'); }
-init();
+    try { const parsed = JSON.parse(raw); if (Array.isArray(parsed.bets)) { bets = parsed.bets; saveAndRefresh(); closeRestoreModal(); alert('✅ Данните са възстановени!'); } else alert('❌ Невалиден формат.'); }
+    catch (e) { alert('❌ Грешка при четене на файла.'); }
+  }
+  function restoreFromFile(e) { const file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = ev => applyBackupData(ev.target.result); r.readAsText(file); }
+  function restoreFromText() { applyBackupData(document.getElementById('restore-text-input').value.trim()); }
+  function openInstallModal() { document.getElementById('install-modal').classList.add('open'); }
+  function closeInstallModal() { document.getElementById('install-modal').classList.remove('open'); }
 
-
-
-<FollowUp>
-След като натиснеш **Commit changes** в GitHub и презаредиш страницата в браузъра, кажи ми **дали всички 11 отметки (Фаза 1 и Фаза 2) и бутонът „🔍 Скан с AI“ вече работят перфектно**!
-</FollowUp>
+  init();
+</script>
+</body>
+</html>
