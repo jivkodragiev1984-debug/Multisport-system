@@ -69,6 +69,18 @@
   label { display: block; font-size: 12px; color: var(--muted); margin: 9px 0 4px 0; }
   input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 14px; }
   .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { width: 100%; padding: 12px; border
+        /* Checklist */
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px; background: rgba(15,23,42,0.55); border-radius: 10px; margin-bottom: 7px; cursor: pointer; border: 1px solid transparent; }
+  .check-item.checked { border-color: var(--accent); background: rgba(16, 185, 129, 0.1); }
+  .check-item input { width: 19px; height: 19px; accent-color: var(--accent); margin-top: 2px; flex-shrink: 0; }
+  .check-text strong { font-size: 13px; display: block; }
+  .check-text span { font-size: 11px; color: var(--muted); line-height: 1.3; display: block; margin-top: 2px; }
+
+  /* Forms */
+  label { display: block; font-size: 12px; color: var(--muted); margin: 9px 0 4px 0; }
+  input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: var(--text); font-size: 14px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 12px; }
   .btn-primary { background: var(--accent); color: #0f172a; }
   .btn-primary:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
@@ -86,6 +98,7 @@
   .b-loss { background: rgba(239,68,68,0.2); color: var(--danger); }
   .b-void { background: rgba(148,163,184,0.2); color: var(--muted); }
   .b-pend { background: rgba(245,158,11,0.2); color: var(--warning); }
+  .b-block { background: rgba(59,130,246,0.2); color: #93c5fd; font-size: 10px; }
 
   /* Bet Log */
   .bet-item { background: rgba(15,23,42,0.75); padding: 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #334155; }
@@ -109,7 +122,7 @@
     <div class="app-icon">MS</div>
     <div>
       <h1>Мултиспорт Система</h1>
-      <small>PWA v2 • Цикъл №1 (+20% Цел)</small>
+      <small>PWA v3.0 • 5-дневен скан (11 точки)</small>
     </div>
   </div>
   <div class="header-actions">
@@ -123,11 +136,11 @@
   <div class="bank-grid">
     <div class="stat-box">
       <div class="stat-label">Текуща банка</div>
-      <div class="stat-val" id="bank-val" style="color: var(--accent);">100.00 €</div>
+      <div class="stat-val" id="bank-val" style="color:var(--accent);">100.00 €</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">1 Unit (2%)</div>
-      <div class="stat-val" id="unit-val" style="color: var(--info);">2.00 €</div>
+      <div class="stat-val" id="unit-val" style="color:var(--info);">2.00 €</div>
     </div>
     <div class="stat-box">
       <div class="stat-label">Win Rate</div>
@@ -139,41 +152,44 @@
       <span>Прогрес към 120.00 € (+20%)</span>
       <span id="profit-txt">+0.00 € (+0.00 U)</span>
     </div>
-    <div class="progress-bar">
-      <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
-    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
   </div>
-  <div id="protection-alert" class="alert alert-danger" style="display:none;">
-    ⚠️ <strong>Защита активирана:</strong> Банката е под 85.00 €. 1 Unit е намален на <strong>1.50 €</strong> до възстановяване.
-  </div>
-  <div id="stoploss-alert" class="alert alert-danger" style="display:none;">
-    🛑 <strong>ДНЕВЕН СТОП-ЛИМИТ:</strong> Достигната загуба от 3.00 Units днес! Спри залозите за деня.
-  </div>
+  <div id="protection-alert" class="alert alert-warn" style="display:none;">🛡️ <strong>Защита на банката:</strong> Капиталът е под 85.00 €. Единицата е намалена на <strong>1.50 €</strong>.</div>
+  <div id="stoploss-alert" class="alert alert-danger" style="display:none;">🛑 <strong>Дневен Stop-Loss (-3.0 U):</strong> Спри залозите за днес по Правило №0!</div>
 </div>
 
-<!-- SECTION 1: 9-POINT FILTER -->
-<div id="sec-filter" class="section active">
+<!-- TAB 1: 11-POINT FILTER -->
+<div id="tab-filter" class="section active">
   <div class="card">
     <h2>
-      <span>🛡️ Правило №0: 9-Точков Филтър</span>
-      <span id="check-counter" style="font-size:13px; color:var(--warning);">0 / 9 точки</span>
+      <span>🛡️ Правило №0: 11-Точков Филтър</span>
+      <span id="check-counter" style="font-size:12px; color:var(--accent);">0 / 11 точки</span>
     </h2>
     <div id="checklist-container"></div>
-    <button class="btn btn-outline" onclick="resetChecklist()" style="padding:8px; font-size:12px;">Изчисти отметките</button>
+    <button class="btn btn-outline" onclick="resetChecklist()" style="padding:8px; font-size:12px;">↺ Изчисти отметките</button>
   </div>
 
   <div class="card">
-    <h2>📝 Нова Селекция (Цикъл №1)</h2>
+    <h2>📝 Запис на селекция (Азиатски линии)</h2>
     <div class="row">
       <div>
-        <label>Спорт (Само разрешени)</label>
+        <label>Спорт</label>
         <select id="sport-select">
-          <option value="Футбол">⚽ Футбол</option>
-          <option value="Тенис ATP/WTA">🎾 Тенис (ATP/WTA)</option>
-          <option value="Баскетбол">🏀 Баскетбол (NBA/Евро)</option>
-          <option value="Хокей">🏒 Хокей (NHL/NL/SHL)</option>
+          <option value="⚽ Футбол">⚽ Футбол</option>
+          <option value="🏀 Баскетбол">🏀 Баскетбол</option>
+          <option value="🏒 Хокей">🏒 Хокей</option>
+          <option value="🎾 Тенис">🎾 Тенис</option>
         </select>
       </div>
+      <div>
+        <label>Пазарен Блок</label>
+        <select id="block-select">
+          <option value="Блок А (Основни АХ)">Блок А: АХ / 1-во ПВ / Гол</option>
+          <option value="Блок Б (Статистика АХ)">Блок Б: Корнери / Картони АХ</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
       <div>
         <label>Букмейкър</label>
         <select id="bookie-select">
@@ -183,488 +199,26 @@
           <option value="Winbet">Winbet</option>
         </select>
       </div>
-    </div>
-
-    <label>Среща и Пазар (Защитена линия 1.60 - 1.75)</label>
-    <input type="text" id="match-input" placeholder="Напр. Арсенал - Челси | Над 2.0 АХ или Корнери">
-
-    <div class="row">
       <div>
-        <label>Ниво на залог (Tier)</label>
+        <label>Препоръчан залог (Units)</label>
         <select id="tier-select" onchange="updateStakePreview()">
-          <option value="1.5">Ниво 1: Стандарт (1.50 U)</option>
-          <option value="2.5">Ниво 2: Супер срив (2.50 U)</option>
-          <option value="1.0">Защитен Дубъл (1.00 U)</option>
-          <option value="0.5">Live Ре-ентри Пр.10 (0.50 U)</option>
+          <option value="0.50">0.50 U (Ранен / По-висок риск)</option>
+          <option value="1.00" selected>1.00 U (Стандартен EV+)</option>
+          <option value="1.50">1.50 U (Висока увереност)</option>
+          <option value="2.00">2.00 U (Макс Правило №0)</option>
         </select>
       </div>
-      <div>
-        <label>Коефициент</label>
-        <input type="number" id="odds-input" step="0.01" value="1.68" oninput="updateStakePreview()">
-      </div>
     </div>
-
-    <div id="stake-preview" class="alert alert-warn">
-      🔒 Покрий всички <strong>9 / 9 точки</strong>, за да отключиш залога (Правило №0).
-    </div>
-
-    <button id="add-bet-btn" class="btn btn-primary" onclick="addBet()" disabled>Запиши селекцията в Дневника</button>
+    <label>Среща и Азиатска линия</label>
+    <input type="text" id="match-input" placeholder="Напр. Арсенал - Челси | АХ -0.25 или Над 9.5 корнера">
+    <label>Твоят коефициент</label>
+    <input type="number" id="odds-input" step="0.01" value="1.85" oninput="updateStakePreview()">
+    <div id="stake-preview" class="alert alert-warn">🔒 Покрий всички <strong>11 / 11 точки</strong> (Фаза 1 + Фаза 2), за да отключиш залога.</div>
+    <button id="add-bet-btn" class="btn btn-primary" onclick="addBet()" disabled>➕ Запиши в Дневника</button>
   </div>
 </div>
-
-<!-- SECTION 2: JOURNAL & BACKUP -->
-<div id="sec-journal" class="section">
-  <div class="card">
-    <h2>📒 Дневник на залозите <button class="btn-outline" style="width:auto; padding:5px 10px; margin:0; font-size:11px; border-radius:6px;" onclick="resetAll()">Нулирай Цикъл</button></h2>
-    <div id="bets-list"></div>
-  </div>
-
-  <!-- BACKUP SECTION -->
-  <div class="card">
-    <h2>💾 Бакъп и Възстановяване</h2>
-    <p style="font-size:12px; color:var(--muted); margin:0 0 10px 0;">Запази резервно копие на дневника си, за да не загубиш данните при смяна на телефон или изчистване на браузъра.</p>
-    <div class="row">
-      <button class="btn btn-info" style="margin-top:0; font-size:12px;" onclick="downloadBackup()">⬇️ Свали Файл (.json)</button>
-      <button class="btn btn-outline" style="margin-top:0; font-size:12px;" onclick="copyBackupText()">📋 Копирай Код</button>
-    </div>
-    <button class="btn btn-outline" style="font-size:12px;" onclick="openRestoreModal()">⬆️ Възстанови от Бакъп</button>
-  </div>
-</div>
-
-<!-- SECTION 3: ARBITRAGE & MIDDLE -->
-<div id="sec-arb" class="section">
-  <div class="card">
-    <h2>⚖️ Правило №11: CLV Surebet (Арбитраж)</h2>
-    <p style="font-size:12px; color:var(--muted); margin-top:0;">Изчисли сигурната печалба при срив на коефициента между Bet365, Betano, Inbet и Winbet.</p>
-    <div class="row">
-      <div>
-        <label>Твоят ранен коеф. (Опция 1)</label>
-        <input type="number" id="arb-odds1" step="0.01" value="2.15" oninput="calcArb()">
-      </div>
-      <div>
-        <label>Твоят залог (€)</label>
-        <input type="number" id="arb-stake1" step="0.5" value="5.00" oninput="calcArb()">
-      </div>
-    </div>
-    <label>Текущ коеф. за обратния знак (в друг букмейкър)</label>
-    <input type="number" id="arb-odds2" step="0.01" value="2.40" oninput="calcArb()">
-    <div id="arb-result" class="alert alert-ok"></div>
-  </div>
-
-  <div class="card">
-    <h2>🎯 Правило №11: Middle (Коридор)</h2>
-    <p style="font-size:12px; color:var(--muted); margin-top:0;">За NBA точки или Тенис геймове при изместване на линията.</p>
-    <div class="row">
-      <div>
-        <label>Залог 1 (Над/Хенд.)</label>
-        <input type="number" id="mid-s1" step="0.5" value="3.00" oninput="calcMid()">
-      </div>
-      <div>
-        <label>Коефициент 1</label>
-        <input type="number" id="mid-o1" step="0.01" value="1.90" oninput="calcMid()">
-      </div>
-    </div>
-    <div class="row">
-      <div>
-        <label>Залог 2 (Под/Обратен)</label>
-        <input type="number" id="mid-s2" step="0.5" value="3.00" oninput="calcMid()">
-      </div>
-      <div>
-        <label>Коефициент 2</label>
-        <input type="number" id="mid-o2" step="0.01" value="1.90" oninput="calcMid()">
-      </div>
-    </div>
-    <div id="mid-result" class="alert alert-warn"></div>
-  </div>
-</div>
-
-<!-- BOTTOM NAVIGATION -->
-<div class="bottom-nav">
-  <button class="nav-item active" onclick="showTab('filter', this)">
-    <span class="icon">🛡️</span>
-    <span>9-Филтър</span>
-  </button>
-  <button class="nav-item" onclick="showTab('journal', this)">
-    <span class="icon">📒</span>
-    <span>Дневник & Бакъп</span>
-  </button>
-  <button class="nav-item" onclick="showTab('arb', this)">
-    <span class="icon">⚖️</span>
-    <span>Арбитраж</span>
-  </button>
-</div>
-
-<!-- AI SCAN MODAL -->
-<div id="scan-modal" class="modal" onclick="if(event.target===this) closeScanModal()">
-  <div class="modal-box">
-    <h3>🔍 Команда за Скан с AI</h3>
-    <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">Избери тип скан, копирай готовата команда и я постави в нашия чат:</p>
-    <label>Тип на сканирането</label>
-    <select id="scan-type" onchange="updateScanPrompt()">
-      <option value="today">📅 Днешна програма (Всички спортове)</option>
-      <option value="early">⏳ Ранен 48ч. Скан (Opening Odds & CLV)</option>
-      <option value="night">🌙 Нощна програма (NBA & NHL)</option>
-      <option value="props">🚩 Футбол: Само Корнери и Картони</option>
-      <option value="arb">⚖️ Скан за Арбитражи и CLV сривове</option>
-    </select>
-    <label>Готова команда за чата:</label>
-    <textarea id="scan-prompt-box" rows="5" readonly style="margin-top:4px; font-size:12px; color:#6ee7b7;"></textarea>
-    <button class="btn btn-primary" onclick="copyScanPrompt()">📋 Копирай командата за чата</button>
-    <button class="btn btn-outline" onclick="closeScanModal()" style="margin-top:8px;">Затвори</button>
-  </div>
-</div>
-
-<!-- RESTORE BACKUP MODAL -->
-<div id="restore-modal" class="modal" onclick="if(event.target===this) closeRestoreModal()">
-  <div class="modal-box">
-    <h3>⬆️ Възстановяване на Бакъп</h3>
-    <p style="font-size:12px; color:var(--muted);">Избери запазен <strong>.json</strong> файл или постави копирания код по-долу:</p>
-    <label>Вариант 1: Качи файл (.json)</label>
-    <input type="file" id="backup-file-input" accept=".json" onchange="restoreFromFile(event)" style="font-size:12px; color:var(--text);">
-    <label>Вариант 2: Постави код</label>
-    <textarea id="restore-text-input" rows="4" placeholder='{"bets":[...]}' style="font-size:11px;"></textarea>
-    <button class="btn btn-primary" onclick="restoreFromText()">Възстанови данните</button>
-    <button class="btn btn-outline" onclick="closeRestoreModal()" style="margin-top:8px;">Затвори</button>
-  </div>
-</div>
-
-<!-- INSTALL GUIDE MODAL -->
-<div id="install-modal" class="modal" onclick="if(event.target===this) closeInstallModal()">
-  <div class="modal-box">
-    <h3>📲 Инсталиране като приложение</h3>
-    <ol>
-      <li>Качи файла <strong>Multisport_System_PWA_v2.html</strong> в безплатния сайт <strong>app.netlify.com/drop</strong> (или <strong>tiiny.host</strong>).</li>
-      <li>Отвори линка в браузъра на телефона.</li>
-      <li><strong>Android (Chrome):</strong> Трите точки горе вдясно ➔ <em>„Инсталиране на приложението“</em>.</li>
-      <li><strong>iPhone (Safari):</strong> Бутон Споделяне ➔ <em>„Добавяне към Начален екран“</em>.</li>
-    </ol>
-    <button class="btn btn-primary" onclick="closeInstallModal()">Разбрах</button>
-  </div>
-</div>
-
-<script>
-  // Dynamic PWA Manifest & Icon
-  const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#10b981"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="220" fill="#0f172a">MS</text></svg>`;
-  const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
-  const manifest = {
-    name: "Мултиспорт Система Про",
-    short_name: "Мултиспорт",
-    start_url: ".",
-    display: "standalone",
-    background_color: "#0f172a",
-    theme_color: "#0f172a",
-    icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
-  };
-  document.getElementById('manifest-link').setAttribute('href', 'data:application/manifest+json;base64,' + btoa(unescape(encodeURIComponent(JSON.stringify(manifest)))));
-
-  const START_BANK = 100.00;
-  const GOAL_BANK = 120.00;
-  
-  const criteria = [
-    { title: "1. Пазарни обеми и CLV (Dropping Odds)", desc: "Потвърдено движение от „умни пари“, липса на капан, проверени Bet365/Betano/Inbet/Winbet." },
-    { title: "2. Стил, тактика и профил", desc: "Формация/крила (футбол), настилка/сервис (ATP/WTA), темпо/спецчасти (NBA/NHL)." },
-    { title: "3. Дългосрочна форма (20 мача)", desc: "Стабилна тенденция в последните 20 изиграни срещи общо." },
-    { title: "4. Специфична форма (10 мача)", desc: "Последните 10 домакинства/гостувания или мачове на същата настилка." },
-    { title: "5. Директни сблъсъци (H2H)", desc: "История на последните 10 мача, стилова съвместимост, голове/корнери/картони." },
-    { title: "6. Състави, местни медии и X/Twitter", desc: "Проверени контузии, стартови вратари (NHL), локални репортери и фен форуми." },
-    { title: "7. График, мотивация и климат", desc: "Без умора от пътувания/Back-to-Back, ясна мотивация и спокойна съблекалня." },
-    { title: "8. Съдия и външни фактори", desc: "Профил на съдията (картони/темпо), скорост на корта или съдийски критерий." },
-    { title: "9. Условия на средата и терен", desc: "Проверени прогноза за времето (дъжд, вятър, сняг) и качество на настилката." }
-  ];
-
-  let bets = JSON.parse(localStorage.getItem('ms_bets_v2') || '[]');
-  let checkedState = new Array(9).fill(false);
-
-  function init() {
-    const container = document.getElementById('checklist-container');
-    container.innerHTML = criteria.map((c, idx) => `
-      <label class="check-item" id="item-${idx}" onclick="toggleCheck(${idx})">
-        <input type="checkbox" id="chk-${idx}" ${checkedState[idx] ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck(${idx})">
-        <div class="check-text">
-          <strong>${c.title}</strong>
-          <span>${c.desc}</span>
-        </div>
-      </label>
-    `).join('');
-    updateDashboard();
-    renderBets();
-    calcArb();
-    calcMid();
-    updateScanPrompt();
-  }
-
-  function toggleCheck(idx) {
-    checkedState[idx] = !checkedState[idx];
-    document.getElementById(`chk-${idx}`).checked = checkedState[idx];
-    document.getElementById(`item-${idx}`).classList.toggle('checked', checkedState[idx]);
-    updateStakePreview();
-  }
-
-  function resetChecklist() {
-    checkedState = new Array(9).fill(false);
-    for(let i=0; i<9; i++) {
-      document.getElementById(`chk-${i}`).checked = false;
-      document.getElementById(`item-${i}`).classList.remove('checked');
-    }
-    updateStakePreview();
-  }
-
-  function getCurrentBank() {
-    let bank = START_BANK;
-    bets.forEach(b => {
-      if (b.status === 'win') bank += b.stakeEur * (b.odds - 1);
-      if (b.status === 'loss') bank -= b.stakeEur;
-    });
-    return bank;
-  }
-
-  function getUnitSize(bank) {
-    return bank <= 85.00 ? 1.50 : 2.00;
-  }
-
-  function updateStakePreview() {
-    const count = checkedState.filter(Boolean).length;
-    document.getElementById('check-counter').innerText = `${count} / 9 точки`;
-    const preview = document.getElementById('stake-preview');
-    const btn = document.getElementById('add-bet-btn');
-    const bank = getCurrentBank();
-    const unitEur = getUnitSize(bank);
-    const tierUnits = parseFloat(document.getElementById('tier-select').value);
-    const odds = parseFloat(document.getElementById('odds-input').value) || 1.60;
-    const stakeEur = (tierUnits * unitEur).toFixed(2);
-    const profitEur = (stakeEur * (odds - 1)).toFixed(2);
-
-    if (count === 9) {
-      preview.className = 'alert alert-ok';
-      preview.innerHTML = `✅ <strong>ОДОБРЕНО (9/9):</strong> Залог <strong>${tierUnits.toFixed(2)} Units (${stakeEur} €)</strong> ➔ Очаквана чиста печалба: <strong>+${profitEur} €</strong>`;
-      btn.disabled = false;
-    } else {
-      preview.className = 'alert alert-warn';
-      preview.innerHTML = `🔒 Покрий всички <strong>9 / 9 точки</strong>, за да отключиш залога (Остават ${9 - count}).`;
-      btn.disabled = true;
-    }
-  }
-
-  function addBet() {
-    const match = document.getElementById('match-input').value.trim();
-    if (!match) { alert('Въведи име на срещата и пазара!'); return; }
-    const bank = getCurrentBank();
-    const unitEur = getUnitSize(bank);
-    const tierUnits = parseFloat(document.getElementById('tier-select').value);
-    const odds = parseFloat(document.getElementById('odds-input').value);
+  yId('restore-text-input').value.trim()); }
+function openInstallModal() { document.getElementById('install-modal').classList.add('open'); }
+function closeInstallModal() { document.getElementById('install-modal').classList.remove('open'); }
+init();
     
-    bets.unshift({
-      id: Date.now(),
-      date: new Date().toLocaleDateString('bg-BG'),
-      sport: document.getElementById('sport-select').value,
-      bookie: document.getElementById('bookie-select').value,
-      match: match,
-      units: tierUnits,
-      stakeEur: parseFloat((tierUnits * unitEur).toFixed(2)),
-      odds: odds,
-      status: 'pending'
-    });
-    
-    saveAndRefresh();
-    document.getElementById('match-input').value = '';
-    resetChecklist();
-    showTab('journal', document.querySelectorAll('.nav-item')[1]);
-  }
-
-  function setStatus(id, status) {
-    const bet = bets.find(b => b.id === id);
-    if (bet) bet.status = status;
-    saveAndRefresh();
-  }
-
-  function deleteBet(id) {
-    bets = bets.filter(b => b.id !== id);
-    saveAndRefresh();
-  }
-
-  function resetAll() {
-    if (confirm('Сигурен ли си, че искаш да нулираш Цикъл №1 и да започнеш от 100.00 €?')) {
-      bets = [];
-      saveAndRefresh();
-    }
-  }
-
-  function saveAndRefresh() {
-    localStorage.setItem('ms_bets_v2', JSON.stringify(bets));
-    updateDashboard();
-    renderBets();
-    updateStakePreview();
-  }
-
-  function updateDashboard() {
-    const bank = getCurrentBank();
-    const unitEur = getUnitSize(bank);
-    const profit = bank - START_BANK;
-    const profitUnits = profit / 2.00;
-    const pct = Math.max(0, Math.min(100, (profit / (GOAL_BANK - START_BANK)) * 100));
-
-    const settled = bets.filter(b => b.status === 'win' || b.status === 'loss');
-    const wins = bets.filter(b => b.status === 'win').length;
-    const winRate = settled.length > 0 ? Math.round((wins / settled.length) * 100) : 0;
-
-    document.getElementById('bank-val').innerText = `${bank.toFixed(2)} €`;
-    document.getElementById('unit-val').innerText = `${unitEur.toFixed(2)} €`;
-    document.getElementById('winrate-val').innerText = `${winRate}%`;
-    document.getElementById('profit-txt').innerText = `${profit >= 0 ? '+' : ''}${profit.toFixed(2)} € (${profitUnits >= 0 ? '+' : ''}${profitUnits.toFixed(2)} U)`;
-    document.getElementById('progress-fill').style.width = `${pct}%`;
-
-    document.getElementById('protection-alert').style.display = bank <= 85.00 ? 'block' : 'none';
-
-    const todayStr = new Date().toLocaleDateString('bg-BG');
-    let todayUnitsLoss = 0;
-    bets.filter(b => b.date === todayStr && b.status === 'loss').forEach(b => todayUnitsLoss += b.units);
-    document.getElementById('stoploss-alert').style.display = todayUnitsLoss >= 3.0 ? 'block' : 'none';
-  }
-
-  function renderBets() {
-    const list = document.getElementById('bets-list');
-    if (bets.length === 0) {
-      list.innerHTML = '<p style="color:var(--muted); font-size:13px; text-align:center;">Няма записани залози в Цикъл №1.</p>';
-      return;
-    }
-    list.innerHTML = bets.map(b => {
-      let badge = '<span class="badge b-pend">Чакащ</span>';
-      if (b.status === 'win') badge = `<span class="badge b-win">Печели (+${(b.stakeEur*(b.odds-1)).toFixed(2)} €)</span>`;
-      if (b.status === 'loss') badge = `<span class="badge b-loss">Губи (-${b.stakeEur.toFixed(2)} €)</span>`;
-      if (b.status === 'void') badge = '<span class="badge b-void">Върнат (Void)</span>';
-
-      return `
-        <div class="bet-item">
-          <div class="bet-top">
-            <span style="font-size:11px; color:var(--muted);">${b.date} • ${b.sport} • <strong>${b.bookie}</strong></span>
-            ${badge}
-          </div>
-          <div style="font-size:13px; font-weight:700; margin-bottom:4px;">${b.match}</div>
-          <div style="font-size:12px; color:var(--info);">Залог: ${b.units} U (${b.stakeEur.toFixed(2)} €) @ <strong>${b.odds.toFixed(2)}</strong></div>
-          <div class="bet-actions">
-            <button style="background:var(--accent); color:#0f172a;" onclick="setStatus(${b.id}, 'win')">✔ Печели</button>
-            <button style="background:var(--danger); color:#fff;" onclick="setStatus(${b.id}, 'loss')">✖ Губи</button>
-            <button style="background:#475569; color:#fff;" onclick="setStatus(${b.id}, 'void')">↺ Void</button>
-            <button style="background:transparent; border:1px solid #475569; color:var(--muted); flex:0.4;" onclick="deleteBet(${b.id})">🗑️</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function calcArb() {
-    const o1 = parseFloat(document.getElementById('arb-odds1').value) || 0;
-    const s1 = parseFloat(document.getElementById('arb-stake1').value) || 0;
-    const o2 = parseFloat(document.getElementById('arb-odds2').value) || 0;
-    const res = document.getElementById('arb-result');
-    if (o1 <= 1 || o2 <= 1 || s1 <= 0) { res.innerHTML = 'Въведи валидни коефициенти.'; return; }
-
-    const s2 = (s1 * o1) / o2;
-    const totalStake = s1 + s2;
-    const returnVal = s1 * o1;
-    const profit = returnVal - totalStake;
-    const roi = (profit / totalStake) * 100;
-
-    if (profit > 0) {
-      res.className = 'alert alert-ok';
-      res.innerHTML = `✅ <strong>АРБИТРАЖ ОТКРИТ!</strong><br>Заложи <strong>${s2.toFixed(2)} €</strong> на коеф. ${o2.toFixed(2)}.<br>Гарантирана чиста печалба: <strong>+${profit.toFixed(2)} € (+${roi.toFixed(2)}%)</strong>`;
-    } else {
-      res.className = 'alert alert-danger';
-      res.innerHTML = `❌ Няма арбитраж (Резултат: ${profit.toFixed(2)} €). Изчакай по-висок коефициент.`;
-    }
-  }
-
-  function calcMid() {
-    const s1 = parseFloat(document.getElementById('mid-s1').value) || 0;
-    const o1 = parseFloat(document.getElementById('mid-o1').value) || 0;
-    const s2 = parseFloat(document.getElementById('mid-s2').value) || 0;
-    const o2 = parseFloat(document.getElementById('mid-o2').value) || 0;
-    const res = document.getElementById('mid-result');
-    const total = s1 + s2;
-    const hitBoth = (s1 * o1) + (s2 * o2) - total;
-    const hitOne = Math.min(s1 * o1, s2 * o2) - total;
-    res.innerHTML = `🎯 <strong>При попадане в коридора (2 печалби): +${hitBoth.toFixed(2)} €</strong><br>🛡️ При излизане извън коридора (1 печалба): <strong>${hitOne.toFixed(2)} €</strong>`;
-  }
-
-  // AI SCAN MODAL LOGIC
-  function openScanModal() { document.getElementById('scan-modal').classList.add('open'); }
-  function closeScanModal() { document.getElementById('scan-modal').classList.remove('open'); }
-  function updateScanPrompt() {
-    const type = document.getElementById('scan-type').value;
-    const bank = getCurrentBank().toFixed(2);
-    const prompts = {
-      today: `Пусни пълен 11-точков премач скан за ДНЕШНАТА програма (Футбол, Тенис ATP/WTA, Баскетбол NBA/Евролига, Хокей NHL/NL/SHL). Приложи Правило №0 (Нулев компромис), провери местните медии и X/Twitter, и сравни линиите в Bet365, Betano, Inbet и Winbet. Текуща банка: ${bank} €.`,
-      early: `Пусни РАНЕН 48-72ч. премач скан за предстоящите срещи, за да хванем високи Opening Odds и CLV стойност по 11-точковия стандарт (вкл. местни медии и Bet365/Betano/Inbet/Winbet). Текуща банка: ${bank} €.`,
-      night: `Пусни 11-точков скан само за НОЩНАТА програма в NBA и NHL (провери Injury Reports, стартови вратари, Back-to-Back умора, местни репортери в X и защитени линии 1.60-1.75 в Bet365/Betano/Inbet/Winbet).`,
-      props: `Пусни 11-точков футболен скан само за КОРНЕРИ и КАРТОНИ (защитени Азиатски линии 1.60-1.75). Провери стила по крилата, профила на съдията, местните медии и коефициентите в Bet365/Betano/Inbet/Winbet.`,
-      arb: `Сканирай пазарите за АРБИТРАЖИ (CLV Surebet) и Middle коридори между Bet365, Betano, Inbet и Winbet по Правило №11 от нашия стандарт.`
-    };
-    document.getElementById('scan-prompt-box').value = prompts[type];
-  }
-  function copyScanPrompt() {
-    const box = document.getElementById('scan-prompt-box');
-    box.select();
-    navigator.clipboard.writeText(box.value);
-    alert('✅ Командата е копирана! Сега я постави (Paste) в нашия чат.');
-    closeScanModal();
-  }
-
-  // BACKUP & RESTORE LOGIC
-  function downloadBackup() {
-    const dataStr = JSON.stringify({ version: "v2", exportedAt: new Date().toISOString(), bets: bets }, null, 2);
-    const blob = new Blob([dataStr], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Multisport_Backup_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-  function copyBackupText() {
-    const dataStr = JSON.stringify({ version: "v2", bets: bets });
-    navigator.clipboard.writeText(dataStr);
-    alert('✅ Бакъп кодът е копиран! Запази го в Бележки на телефона си.');
-  }
-  function openRestoreModal() { document.getElementById('restore-modal').classList.add('open'); }
-  function closeRestoreModal() { document.getElementById('restore-modal').classList.remove('open'); }
-  function applyBackupData(raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.bets)) {
-        bets = parsed.bets;
-        saveAndRefresh();
-        alert('✅ Данните от бакъпа са възстановени успешно!');
-        closeRestoreModal();
-      } else {
-        alert('❌ Невалиден формат на бакъп файла.');
-      }
-    } catch(e) {
-      alert('❌ Грешка при четене на данните.');
-    }
-  }
-  function restoreFromFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => applyBackupData(e.target.result);
-    reader.readAsText(file);
-  }
-  function restoreFromText() {
-    const txt = document.getElementById('restore-text-input').value.trim();
-    if (txt) applyBackupData(txt);
-  }
-
-  function openInstallModal() { document.getElementById('install-modal').classList.add('open'); }
-  function closeInstallModal() { document.getElementById('install-modal').classList.remove('open'); }
-
-  function showTab(tab, el) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.getElementById(`sec-${tab}`).classList.add('active');
-    if (el) el.classList.add('active');
-  }
-
-  init();
-</script>
-</body>
-</html>
