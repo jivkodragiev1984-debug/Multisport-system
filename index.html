@@ -162,20 +162,20 @@ async function runAI(mode) {
     return;
   }
   var promptText = buildPrompt(mode);
-  try {
-    await navigator.clipboard.writeText(promptText);
-  } catch (e) {}
+  try { await navigator.clipboard.writeText(promptText); } catch (e) {}
 
-  outDiv.innerHTML = `
-    <div style="background:#161b22;border:1px solid #30363d;padding:10px;border-radius:8px;margin-bottom:8px;">
-      <div style="color:#3fb950;font-weight:bold;margin-bottom:6px;">✅ Промптът за ${mode.toUpperCase()} е копиран!</div>
-      <div style="font-size:12px;color:#8b949e;margin-bottom:6px;">1. Поставете го в чата на Gemini и изпратете.<br>2. Копирайте отговора и го поставете в полето долу:</div>
+ outDiv.innerHTML = `
+    <div style="background:#161b22;border:1px solid #30363d;padding:10px;border-radius:8px;">
+      <div style="color:#3fb950;font-weight:bold;margin-bottom:6px;">📋 Стъпка 1: Копирай промпта за ${mode.toUpperCase()}</div>
+      <textarea id="prompt-box" rows="3" readonly style="width:100%;background:#0d1117;color:#8b949e;border:1px solid #30363d;border-radius:6px;padding:6px;font-size:11px;box-sizing:border-box;">${promptText}</textarea>
+      <button type="button" class="btn" style="margin-top:4px;margin-bottom:10px;width:100%;background:#21262d;" onclick="document.getElementById('prompt-box').select();document.execCommand('copy');this.innerText='✅ Копирано!';">📄 Копирай промпта ръчно</button>
+      
+      <div style="color:#58a6ff;font-weight:bold;margin-bottom:6px;">📥 Стъпка 2: Постави JSON отговора тук</div>
       <textarea id="manual-json" rows="4" style="width:100%;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;padding:6px;font-size:12px;box-sizing:border-box;" placeholder="Поставете отговора от Gemini тук..."></textarea>
       <button type="button" class="btn b-green" style="margin-top:6px;width:100%;" onclick="processManualAI('${mode}')">⚡ Филтрирай с Math Model</button>
     </div>
   `;
 }
-
 function processManualAI(mode) {
   var rawText = document.getElementById('manual-json').value.trim();
   var outDiv = document.getElementById('ai-res');
@@ -183,10 +183,16 @@ function processManualAI(mode) {
   if (mode === 'phase2') { outDiv.textContent = rawText; return; }
 
   try {
-    var jsonMatch = rawText.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) { outDiv.textContent = '⚠️ Не е открит валиден JSON списък:\n\n' + rawText; return; }
-    var list = JSON.parse(jsonMatch[0]);
-    var valid = list.map(item => {
+    var start = rawText.indexOf('[');
+    var end = rawText.lastIndexOf(']');
+    if (start === -1 || end === -1 || end <= start) {
+      outDiv.innerHTML = '❌ Не е открит JSON масив [...] в поставения текст.';
+      return;
+    }
+    var cleanJson = rawText.substring(start, end + 1);
+    var list = JSON.parse(cleanJson);
+
+    var valid = list.map(function(item) {
       var m = item.metrics || {}, p = 0;
       if (item.marketType === 'team_goals') p = MathModel.calcFootballTeamGoals(m.teamXG, m.oppXGA, item.line, m.isHome);
       else if (item.marketType === '2h_over1') p = MathModel.calc2HOver1(m.team2HxG, m.opp2HxGA);
@@ -197,19 +203,22 @@ function processManualAI(mode) {
       else if (item.marketType === 'team_totals') p = MathModel.calcTeamTotals(m.teamAvg, m.oppAllowed, item.line, item.sport);
       var ev = MathModel.calculateEV(p, item.odds);
       return Object.assign({}, item, { calcProb: p, calcEV: ev, passed: p >= 0.66 && ev >= 0.04 });
-    }).filter(x => x.passed);
+    }).filter(function(x) { return x.passed; });
 
-    if (!valid.length) { outDiv.innerHTML = '⚠️ Математическият филтър отхвърли всички ' + list.length + ' мача (<66% prob или <+4% EV).'; return; }
+    if (!valid.length) {
+      outDiv.innerHTML = '⚠️ Математическият филтър отхвърли всички ' + list.length + ' мача (<66% prob или <+4% EV).';
+      return;
+    }
     var html = '<div style="margin-bottom:8px; color:#3fb950; font-weight:bold;">✅ Филтрирани ' + valid.length + ' мача:</div>', p2 = [];
-    valid.forEach((v, i) => {
+    valid.forEach(function(v, i) {
       var pp = (v.calcProb * 100).toFixed(1), ep = (v.calcEV * 100).toFixed(1), st = (v.match + ' (' + v.marketLabel + ')').replace(/'/g, "");
       p2.push((i + 1) + '. ' + v.match + ' | ' + v.marketLabel + ' @ ' + v.odds + ' (Prob: ' + pp + '%, +EV: ' + ep + '%)');
-      html += `<div class="pick-card"><div style="font-weight:bold;color:#58a6ff;">${v.match}</div><div><span class="badge">${v.block}</span><span class="badge">Prob: ${pp}%</span><span class="badge badge-ev">+EV: ${ep}%</span></div><div style="margin:4px 0;">🎯 <b>${v.marketLabel}</b> @ <b>${v.odds}</b></div><div style="font-size:12px;color:#8b949e;">⚡ ${v.doubleTrigger}</div><button type="button" class="btn b-green" style="padding:6px;font-size:12px;margin-top:6px;margin-bottom:0;" onclick="quickAdd('${st}','${v.block}',${v.odds},${pp})">➕ Add to Journal</button></div>`;
+      html += '<div class="pick-card"><div style="font-weight:bold;color:#58a6ff;">' + v.match + '</div><div><span class="badge">' + v.block + '</span><span class="badge">Prob: ' + pp + '%</span><span class="badge badge-ev">+EV: ' + ep + '%</span></div><div style="margin:4px 0;">🎯 <b>' + v.marketLabel + '</b> @ <b>' + v.odds + '</b></div><div style="font-size:12px;color:#8b949e;">⚡ ' + v.doubleTrigger + '</div><button type="button" class="btn b-green" style="padding:6px;font-size:12px;margin-top:6px;margin-bottom:0;" onclick="quickAdd(\'' + st + '\',\'' + v.block + '\',' + v.odds + ',' + pp + ')">➕ Add to Journal</button></div>';
     });
     outDiv.innerHTML = html;
     document.getElementById('m-in').value = p2.join('\n');
   } catch (err) {
-    outDiv.innerHTML = '❌ Грешка при обработка на JSON: ' + err.message;
+    outDiv.innerHTML = '❌ Грешка при обработка: ' + err.message;
   }
 }
 function quickAdd(m, b, o, p) { db.bets.unshift({ id: Date.now(), m, b, u: 1.5, o, p: p / 100, s: "pending" }); save(); alert("Added!"); }
