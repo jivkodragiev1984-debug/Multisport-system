@@ -154,29 +154,38 @@ function buildPrompt(mode) {
   }
   return `Run PHASE 2 (Sniper Deep Audit v3.2) for:\n${matches}\nVerify via Google Search: lineups, injuries, referee, line movement. 1 Unit = ${unitEur} €. Recommend exact stake (1.0 - 2.5u) ONLY for selections passing final audit.`;
 }
-
 async function runAI(mode) {
-  var apiKey = document.getElementById('api-key').value.trim(), outDiv = document.getElementById('ai-res');
+  var outDiv = document.getElementById('ai-res');
   outDiv.style.display = 'block';
-  outDiv.innerHTML = '⏳ [1/3] Initializing...';
-  if (!apiKey) { outDiv.innerHTML = '❌ Enter Gemini API Key first!'; return; }
-  if (mode === 'phase2' && !document.getElementById('m-in').value.trim()) { outDiv.innerHTML = '❌ Run Phase 1 first!'; return; }
+  if (mode === 'phase2' && !document.getElementById('m-in').value.trim()) {
+    outDiv.innerHTML = '❌ Първо филтрирайте мачове от Phase 1!';
+    return;
+  }
+  var promptText = buildPrompt(mode);
   try {
-    outDiv.innerHTML = '⏳ [2/3] Sending request to Gemini API + Google Search...';
-    var res = await fetch('https://googleapis.com' + encodeURIComponent(apiKey), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: buildPrompt(mode) }] }], tools: [{ googleSearch: {} }], generationConfig: { temperature: 0.15 } })
-    });
-    var data = await res.json();
-    if (!res.ok || data.error) { outDiv.innerHTML = '❌ API Error: ' + ((data.error && data.error.message) || res.status); return; }
-    outDiv.innerHTML = '⏳ [3/3] Filtering with Math Model...';
-    var cand = data.candidates && data.candidates.at(0);
-    var rawText = (cand && cand.content && cand.content.parts) ? cand.content.parts.map(p => p.text || "").join("") : "";
-    if (!rawText) { outDiv.innerHTML = '⚠️ Empty response:\n' + JSON.stringify(data); return; }
-    if (mode === 'phase2') { outDiv.textContent = rawText; return; }
+    await navigator.clipboard.writeText(promptText);
+  } catch (e) {}
+
+  outDiv.innerHTML = `
+    <div style="background:#161b22;border:1px solid #30363d;padding:10px;border-radius:8px;margin-bottom:8px;">
+      <div style="color:#3fb950;font-weight:bold;margin-bottom:6px;">✅ Промптът за ${mode.toUpperCase()} е копиран!</div>
+      <div style="font-size:12px;color:#8b949e;margin-bottom:6px;">1. Поставете го в чата на Gemini и изпратете.<br>2. Копирайте отговора и го поставете в полето долу:</div>
+      <textarea id="manual-json" rows="4" style="width:100%;background:#0d1117;color:#c9d1d9;border:1px solid #30363d;border-radius:6px;padding:6px;font-size:12px;box-sizing:border-box;" placeholder="Поставете отговора от Gemini тук..."></textarea>
+      <button type="button" class="btn b-green" style="margin-top:6px;width:100%;" onclick="processManualAI('${mode}')">⚡ Филтрирай с Math Model</button>
+    </div>
+  `;
+}
+
+function processManualAI(mode) {
+  var rawText = document.getElementById('manual-json').value.trim();
+  var outDiv = document.getElementById('ai-res');
+  if (!rawText) { alert('Поставете отговора първо!'); return; }
+  if (mode === 'phase2') { outDiv.textContent = rawText; return; }
+
+  try {
     var jsonMatch = rawText.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) { outDiv.textContent = "⚠️ No JSON found:\n\n" + rawText; return; }
-    var list = JSON.parse(jsonMatch.at(0));
+    if (!jsonMatch) { outDiv.textContent = '⚠️ Не е открит валиден JSON списък:\n\n' + rawText; return; }
+    var list = JSON.parse(jsonMatch[0]);
     var valid = list.map(item => {
       var m = item.metrics || {}, p = 0;
       if (item.marketType === 'team_goals') p = MathModel.calcFootballTeamGoals(m.teamXG, m.oppXGA, item.line, m.isHome);
@@ -189,18 +198,20 @@ async function runAI(mode) {
       var ev = MathModel.calculateEV(p, item.odds);
       return Object.assign({}, item, { calcProb: p, calcEV: ev, passed: p >= 0.66 && ev >= 0.04 });
     }).filter(x => x.passed);
-    if (!valid.length) { outDiv.innerHTML = '⚠️ Math filter rejected all ' + list.length + ' candidates (<66% prob or <+4% EV).'; return; }
-    var html = '<div style="margin-bottom:8px; color:#3fb950; font-weight:bold;">✅ Filtered ' + valid.length + ' matches:</div>', p2 = [];
+
+    if (!valid.length) { outDiv.innerHTML = '⚠️ Математическият филтър отхвърли всички ' + list.length + ' мача (<66% prob или <+4% EV).'; return; }
+    var html = '<div style="margin-bottom:8px; color:#3fb950; font-weight:bold;">✅ Филтрирани ' + valid.length + ' мача:</div>', p2 = [];
     valid.forEach((v, i) => {
       var pp = (v.calcProb * 100).toFixed(1), ep = (v.calcEV * 100).toFixed(1), st = (v.match + ' (' + v.marketLabel + ')').replace(/'/g, "");
       p2.push((i + 1) + '. ' + v.match + ' | ' + v.marketLabel + ' @ ' + v.odds + ' (Prob: ' + pp + '%, +EV: ' + ep + '%)');
       html += `<div class="pick-card"><div style="font-weight:bold;color:#58a6ff;">${v.match}</div><div><span class="badge">${v.block}</span><span class="badge">Prob: ${pp}%</span><span class="badge badge-ev">+EV: ${ep}%</span></div><div style="margin:4px 0;">🎯 <b>${v.marketLabel}</b> @ <b>${v.odds}</b></div><div style="font-size:12px;color:#8b949e;">⚡ ${v.doubleTrigger}</div><button type="button" class="btn b-green" style="padding:6px;font-size:12px;margin-top:6px;margin-bottom:0;" onclick="quickAdd('${st}','${v.block}',${v.odds},${pp})">➕ Add to Journal</button></div>`;
     });
-    outDiv.innerHTML = html; document.getElementById('m-in').value = p2.join('\n');
-  } catch (err) { outDiv.innerHTML = '❌ Error: ' + err.message; }
+    outDiv.innerHTML = html;
+    document.getElementById('m-in').value = p2.join('\n');
+  } catch (err) {
+    outDiv.innerHTML = '❌ Грешка при обработка на JSON: ' + err.message;
+  }
 }
-
-
 function quickAdd(m, b, o, p) { db.bets.unshift({ id: Date.now(), m, b, u: 1.5, o, p: p / 100, s: "pending" }); save(); alert("Added!"); }
 function addB() {
   var m = document.getElementById('in-m').value.trim(); if (!m) return;
