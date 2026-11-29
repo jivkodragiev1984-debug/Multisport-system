@@ -144,16 +144,30 @@ function go(t, btn) {
   document.getElementById('t-' + t).classList.add('active'); btn.classList.add('active');
 }
 function buildPrompt(mode) {
+function buildPrompt(mode) {
   var unitEur = getUnitSize(db.bank).toFixed(2);
+  var bankEur = db.bank.toFixed(2);
   var a = document.getElementById('c-a') ? document.getElementById('c-a').checked : true;
   var b = document.getElementById('c-b') ? document.getElementById('c-b').checked : true;
   var blk = (a && b) ? "Block A and Block B" : (a ? "Block A" : "Block B");
+
+  var extraRules = ' Apply these 4 additional strict filters to EVERY candidate: ' +
+    '1. Certainty (Bayesian Variance): Estimate model uncertainty sigma (σ); REJECT any match with missing data or high variance (must have σ <= 0.05). ' +
+    '2. Value (Lower Confidence Bound): Calculate conservative lower probability bound p_low = p_est - 1.645*σ and conservative edge EV_low = (p_low * Odds) - 1; REJECT if EV_low <= +2%. ' +
+    '3. Market (No-Vig Sharp Comparison): Estimate sharp closing/no-vig fair odds K_sharp_novig (Pinnacle/Exchange baseline); REJECT bets against sharp money (must have K_bookie > K_sharp_novig). ' +
+    '4. Capital (1/4 Kelly with p_low): Calculate conservative stake f = 0.25 * ((p_low * Odds - 1) / (Odds - 1)); REJECT micro-bets where stake < 0.5% of bankroll (' + bankEur + ' EUR).';
+
   if (mode === 'phase1' || mode === 'blockA' || mode === 'blockB') {
     var focus = mode === 'blockB' ? "Block B" : (mode === 'blockA' ? "Block A" : blk);
-    return 'You are a quantitative sports betting analyst (Surgical Mode v3.2). Use Google Search for real upcoming fixtures (next 120h Football/Basketball; today 0-12h European Hockey) and verified up-to-date stats. Focus: ' + focus + '. Target Odds: 1.60 - 1.80. Internally evaluate each candidate using strict quantitative metrics (teamXG, oppXGA, 1H/2H xG splits, corners, cards, referee avg, NBA usage/defensive rating, and +EV >= 4% with >= 66% win probability). DO NOT print any JSON or code in your response. Output ONLY a clean, human-readable English report of the 6-10 highest-value picks grouped by sport, showing for each: Match & Date/Time, Exact Market & Line, Odds, Estimated Probability & +EV%, and 2 concise statistical triggers.';
+    return 'You are a quantitative sports betting analyst (Surgical Mode v3.2 + 4-Layer Risk Filter). Use Google Search for real upcoming fixtures (next 120h Football/Basketball; today 0-12h European Hockey) and verified up-to-date stats. Focus: ' + focus + '. Target Odds: 1.60 - 1.80. ' +
+      'Internally evaluate each candidate using strict quantitative metrics (teamXG, oppXGA, 1H/2H xG splits, corners, cards, referee avg, NBA usage/defensive rating) requiring base Win Prob >= 66% and base +EV >= 4%.' +
+      extraRules +
+      ' DO NOT print any JSON or raw code. Output ONLY clean, human-readable English Markdown tables grouped by sport with columns: | Match & Date/Time | Market & Line | Odds (vs Sharp No-Vig) | p_est / p_low (σ) | EV / EV_low | 1/4 Kelly Stake (EUR) | 2 Concise Triggers |.';
   }
-  return 'Run PHASE 2 (Sniper Deep Audit) on these candidates using Google Search for latest lineups, injuries, and referee assignments. Internally calculate exact edge and Kelly/Unit sizing (1 Unit = ' + unitEur + ' EUR), and present ONLY a clean, human-readable English report with final verdicts and recommended stakes:\n' + document.getElementById('m-in').value;
-}
+
+  return 'Run PHASE 2 (Sniper Deep Audit) on these candidates using Google Search for latest lineups, injuries, referee assignments, and current market odds. Re-verify all 4 risk layers (σ <= 0.05, EV_low > +2%, K_bookie > K_sharp_novig, and 1/4 Kelly Stake >= 0.5% of ' + bankEur + ' EUR bankroll; 1 Unit = ' + unitEur + ' EUR). ' +
+    'Output ONLY a clean, human-readable English Markdown summary table with Final Verdict (APPROVED / REJECTED), Verified Lineup/Ref Notes, Updated p_low & EV_low, and Exact Recommended Stake in EUR & Units:\n' + document.getElementById('m-in').valu
+
 async function runAI(mode) {
   var outDiv = document.getElementById('ai-res');
   outDiv.style.display = 'block';
