@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surgical Mode v3.2 + 4-Layer Risk Engine</title>
+<style>
+  body { background:#0d1117; color:#c9d1d9; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; margin:0; padding:12px; }
+  .card { background:#161b22; border:1px solid #30363d; border-radius:10px; padding:12px; margin-bottom:12px; }
+  h2 { margin:0 0 10px 0; font-size:15px; color:#58a6ff; }
+  .row { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  input, textarea { width:100%; background:#0d1117; color:#c9d1d9; border:1px solid #30363d; border-radius:6px; padding:8px; font-size:13px; box-sizing:border-box; }
+  .btn { flex:1; background:#21262d; color:#c9d1d9; border:1px solid #30363d; border-radius:6px; padding:10px; font-weight:bold; font-size:13px; cursor:pointer; text-align:center; }
+  .b-blue { background:#1f6feb; color:#fff; border:none; }
+  .b-purple { background:#8957e5; color:#fff; border:none; }
+  .b-green { background:#238636; color:#fff; border:none; }
+  label { font-size:11px; color:#8b949e; display:flex; align-items:center; gap:4px; margin-bottom:2px; }
+  .res-box { background:#0d1117; border:1px solid #30363d; border-radius:6px; padding:8px; margin-top:8px; font-size:12px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>⚙️ Настройки на банката и лигите</h2>
+  <div class="row">
+    <div style="flex:1;">
+      <label>Банка (EUR):</label>
+      <input type="number" id="bank-in" value="200" step="10" onchange="saveBank()">
+    </div>
+    <div style="flex:1;">
+      <label>1 Unit (1%):</label>
+      <input type="text" id="unit-out" value="2.00 EUR" readonly>
+    </div>
+  </div>
+  <div class="row">
+    <label><input type="checkbox" id="c-a" checked> Block A (Голове / Точки)</label>
+    <label><input type="checkbox" id="c-b" checked> Block B (Корнери / Картони / NBA PR)</label>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🎯 Phase 1: Търсене на кандидати (1–2ч преди мач)</h2>
+  <div class="row">
+    <button type="button" class="btn b-blue" onclick="copyPrompt('phase1')">🚀 Phase 1 (All)</button>
+    <button type="button" class="btn" onclick="copyPrompt('blockA')">Block A</button>
+    <button type="button" class="btn" onclick="copyPrompt('blockB')">Block B</button>
+  </div>
+  <div id="box-p1" style="display:none; margin-top:8px;">
+    <div id="status-p1" style="color:#3fb950; font-size:12px; font-weight:bold; margin-bottom:4px;"></div>
+    <textarea id="out-p1" rows="4" readonly></textarea>
+    <button type="button" class="btn" style="margin-top:4px; width:100%;" onclick="manualCopy('out-p1', this)">📋 Копирай ръчно</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔬 Phase 2: Sniper Deep Audit</h2>
+  <textarea id="m-in" rows="2" placeholder="Въведете избраните мачове за одит (напр. Cleveland Cavaliers - Miami Heat)..."></textarea>
+  <button type="button" class="btn b-purple" style="margin-top:8px; width:100%;" onclick="copyPrompt('phase2')">🛡️ Генерирай Phase 2 Одит</button>
+  <div id="box-p2" style="display:none; margin-top:8px;">
+    <div id="status-p2" style="color:#3fb950; font-size:12px; font-weight:bold; margin-bottom:4px;"></div>
+    <textarea id="out-p2" rows="4" readonly></textarea>
+    <button type="button" class="btn" style="margin-top:4px; width:100%;" onclick="manualCopy('out-p2', this)">📋 Копирай ръчно</button>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🧮 Точен Математически Калкулатор (4-Layer Check)</h2>
+  <div class="row">
+    <div style="flex:1;"><label>K_bookie:</label><input type="number" id="k-book" value="1.72" step="0.01"></div>
+    <div style="flex:1;"><label>K_sharp (No-Vig):</label><input type="number" id="k-sharp" value="1.68" step="0.01"></div>
+  </div>
+  <div class="row">
+    <div style="flex:1;"><label>p_est (напр. 0.68):</label><input type="number" id="p-est" value="0.68" step="0.01"></div>
+    <div style="flex:1;"><label>Вариация σ (<=0.05):</label><input type="number" id="sigma" value="0.03" step="0.005"></div>
+  </div>
+  <button type="button" class="btn b-green" style="width:100%;" onclick="calcExact()">⚡ Изчисли по формули + Timestamp</button>
+  <div id="calc-res" class="res-box" style="display:none;"></div>
+</div>
+
+<div class="card">
+  <h2>🤖 AI Агент (Gem / Make / n8n System Prompt)</h2>
+  <button type="button" class="btn" style="width:100%;" onclick="copyPrompt('agent')">🧬 Копирай System Instructions за AI Агент</button>
+  <div id="box-agent" style="display:none; margin-top:8px;">
+    <div id="status-agent" style="color:#3fb950; font-size:12px; font-weight:bold; margin-bottom:4px;"></div>
+    <textarea id="out-agent" rows="4" readonly></textarea>
+    <button type="button" class="btn" style="margin-top:4px; width:100%;" onclick="manualCopy('out-agent', this)">📋 Копирай ръчно</button>
+  </div>
+</div>
+<script>
+var db = { bank: parseFloat(localStorage.getItem('sm_bank')) || 200 };
+
+function updateUI() {
+  document.getElementById('bank-in').value = db.bank;
+  document.getElementById('unit-out').value = (db.bank * 0.01).toFixed(2) + ' EUR';
+}
+
+function saveBank() {
+  var val = parseFloat(document.getElementById('bank-in').value);
+  if (val > 0) {
+    db.bank = val;
+    localStorage.setItem('sm_bank', val);
+    updateUI();
+  }
+}
+
+function calcExact() {
+  var kBook = parseFloat(document.getElementById('k-book').value);
+  var kSharp = parseFloat(document.getElementById('k-sharp').value);
+  var pEst = parseFloat(document.getElementById('p-est').value);
+  var sig = parseFloat(document.getElementById('sigma').value);
+  var box = document.getElementById('calc-res');
+  box.style.display = 'block';
+
+  var pLow = pEst - 1.645 * sig;
+  var evBase = (pEst * kBook) - 1;
+  var evLow = (pLow * kBook) - 1;
+  var kellyQuarter = 0.25 * ((pLow * kBook - 1) / (kBook - 1));
+  var stakeEur = Math.max(0, kellyQuarter * db.bank);
+  var stakePct = (stakeEur / db.bank) * 100;
+  var ts = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+
+  var c1 = sig <= 0.05;
+  var c2 = evLow > 0.02;
+  var c3 = kBook > kSharp;
+  var c4 = stakePct >= 0.5;
+  var passed = c1 && c2 && c3 && c4 && pEst >= 0.66 && evBase >= 0.04;
+
+  box.innerHTML =
+    '<b>⏱ Timestamp:</b> ' + ts + '<br>' +
+    '<b>1. Сигурност (σ <= 0.05):</b> ' + sig.toFixed(3) + ' ' + (c1 ? '✅' : '❌') + '<br>' +
+    '<b>2. Стойност (EV_low > +2%):</b> p_low=' + (pLow*100).toFixed(1) + '% | EV_low=' + (evLow*100).toFixed(2) + '% ' + (c2 ? '✅' : '❌') + '<br>' +
+    '<b>3. Пазар (K_bookie > K_sharp):</b> ' + kBook.toFixed(2) + ' vs ' + kSharp.toFixed(2) + ' ' + (c3 ? '✅' : '❌') + '<br>' +
+    '<b>4. Капитал (1/4 Kelly >= 0.5%):</b> ' + stakeEur.toFixed(2) + ' EUR (' + stakePct.toFixed(2) + '%) ' + (c4 ? '✅' : '❌') + '<br>' +
+    '<div style="margin-top:6px;font-weight:bold;color:' + (passed ? '#3fb950' : '#f85149') + ';">' +
+    (passed ? '✅ APPROVED: Заложи ' + stakeEur.toFixed(2) + ' EUR' : '❌ REJECTED: Не покрива праговете') + '</div>';
+}
+function buildPrompt(mode) {
+  var unitEur = (db.bank * 0.01).toFixed(2);
+  var bankEur = db.bank.toFixed(2);
+  var a = document.getElementById('c-a').checked;
+  var b = document.getElementById('c-b').checked;
+  var blk = (a && b) ? "Block A and Block B" : (a ? "Block A" : "Block B");
+  var ts = new Date().toISOString().replace('T', ' ').substring(0, 16) + ' UTC';
+
+  var dataSources = " Also draw data and cross-reference stats and odds from FBref and Understat (xG, 1H/2H splits, shots), Football-Data.co.uk (cards, corners, Pinnacle/Bet365 benchmarks), and OddsPortal / The Odds API (line movements and sharp no-vig consensus). Focus only on target leagues and prioritize matches starting within 1-2 hours (or up to 120h for Phase 1 scan) to optimize API/search efficiency.";
+
+  var extraRules = " Apply these 4 strict risk filters to EVERY candidate: " +
+    "1. Certainty (Bayesian Variance): Estimate model uncertainty sigma (σ); REJECT any match with missing data or high variance (must have σ <= 0.05). " +
+    "2. Value (Lower Confidence Bound): Calculate conservative lower probability bound p_low = p_est - 1.645*σ and conservative edge EV_low = (p_low * Odds) - 1; REJECT if EV_low <= +2%. " +
+    "3. Market (No-Vig Sharp Comparison): Remove bookmaker vig from sharp benchmark to find K_sharp_novig; REJECT bets against sharp money (must have K_bookie > K_sharp_novig). " +
+    "4. Capital (1/4 Kelly with p_low): Calculate conservative stake f = 0.25 * ((p_low * Odds - 1) / (Odds - 1)); REJECT micro-bets where stake < 0.5% of bankroll (" + bankEur + " EUR).";
+
+  if (mode === 'agent') {
+    return "SYSTEM INSTRUCTIONS — QUANTITATIVE SPORTS BETTING AGENT (SURGICAL MODE v3.2 + 4-LAYER RISK FILTER):\n" +
+      "1. ARCHITECTURE & ANTI-HALLUCINATION: Never guess arithmetic. Always show exact intermediate inputs (p_est, σ, K_sharp_novig, K_bookie) so formulas in Google Sheets / JS calculator verify p_low, EV_low, and 1/4 Kelly stake. Always record an explicit UTC Timestamp at the top of every report.\n" +
+      "2. DATA SOURCES & QUOTA DISCIPLINE: Draw data from Google Search, FBref, Understat, Football-Data.co.uk CSVs, and The Odds API / OddsPortal. Scan only selected target leagues and run final audits 1-2 hours before kickoff to stay within free API limits (500 req/month).\n" +
+      "3. TARGET SCOPE & CASCADE FILTERS: Football & Basketball (next 120h), European Hockey (today 0-12h). Target Odds: 1.60 - 1.80. Base Win Prob >= 66% and base +EV >= 4%." + extraRules + "\n" +
+      "4. OUTPUT FORMAT: Output ONLY clean, human-readable English Markdown tables grouped by sport (plus a CSV/Sheets-ready summary line if requested) with columns: | Timestamp | Match & Kickoff | Market & Line | Odds (vs Sharp No-Vig) | p_est / p_low (σ) | EV / EV_low | 1/4 Kelly Stake (EUR) | 2 Concise Triggers |.";
+  }
+
+  if (mode === 'phase1' || mode === 'blockA' || mode === 'blockB') {
+    var focus = mode === 'blockB' ? "Block B" : (mode === 'blockA' ? "Block A" : blk);
+    return "You are a quantitative sports betting analyst (Surgical Mode v3.2 + 4-Layer Risk Filter). Run Timestamp: " + ts + ". Use Google Search for real upcoming fixtures (next 120h Football/Basketball; today 0-12h European Hockey)." + dataSources + " Focus: " + focus + ". Target Odds: 1.60 - 1.80. " +
+      "Internally evaluate each candidate using Poisson/regression metrics (teamXG, oppXGA, 1H/2H xG splits, corners, cards, referee avg, NBA usage/defensive rating) requiring base Win Prob >= 66% and base +EV >= 4%." +
+      extraRules +
+      " DO NOT print any JSON or raw code. Output ONLY clean, human-readable English Markdown tables grouped by sport with columns: | Match & Date/Time | Market & Line | Odds (vs Sharp No-Vig) | p_est / p_low (σ) | EV / EV_low | 1/4 Kelly Stake (EUR) | 2 Concise Triggers |.";
+  }
+
+  return "Run PHASE 2 (Sniper Deep Audit) at Timestamp: " + ts + " on these candidates using Google Search for latest lineups, injuries, referee assignments, and live OddsPortal/Pinnacle line movements (1-2h pre-kickoff window)." + dataSources + " Re-verify all 4 risk layers (σ <= 0.05, EV_low > +2%, K_bookie > K_sharp_novig, and 1/4 Kelly Stake >= 0.5% of " + bankEur + " EUR bankroll; 1 Unit = " + unitEur + " EUR). " +
+    "Output ONLY a clean, human-readable English Markdown summary table with Timestamp, Final Verdict (APPROVED / REJECTED), Verified Lineup/Ref/Line-Move Notes, Updated p_low & EV_low, and Exact Recommended Stake in EUR & Units:\n" + document.getElementById('m-in').value.trim();
+}
+
+function copyPrompt(mode) {
+  if (mode === 'phase2' && !document.getElementById('m-in').value.trim()) {
+    alert('Първо напишете или поставете мач в полето за Phase 2!');
+    return;
+  }
+  var text = buildPrompt(mode);
+  var suffix = (mode === 'phase2') ? 'p2' : (mode === 'agent' ? 'agent' : 'p1');
+  var box = document.getElementById('box-' + suffix);
+  var out = document.getElementById('out-' + suffix);
+  var status = document.getElementById('status-' + suffix);
+
+  box.style.display = 'block';
+  out.value = text;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function() {
+      status.innerText = '✅ Копирано автоматично в клипборда!';
+    }).catch(function() {
+      status.innerText = '👇 Натиснете бутона долу за копиране:';
+    });
+  } else {
+    status.innerText = '👇 Натиснете бутона долу за копиране:';
+  }
+}
+
+function manualCopy(id, btn) {
+  var el = document.getElementById(id);
+  el.select();
+  el.setSelectionRange(0, 99999);
+  document.execCommand('copy');
+  btn.innerText = '✅ Копирано!';
+  setTimeout(function() { btn.innerText = '📋 Копирай ръчно'; }, 2000);
+}
+
+updateUI();
+</script>
+</body>
+</html>
