@@ -200,6 +200,7 @@ async function runAI(mode) {
   } catch (err) { outDiv.innerHTML = '❌ Error: ' + err.message; }
 }
 
+
 function quickAdd(m, b, o, p) { db.bets.unshift({ id: Date.now(), m, b, u: 1.5, o, p: p / 100, s: "pending" }); save(); alert("Added!"); }
 function addB() {
   var m = document.getElementById('in-m').value.trim(); if (!m) return;
