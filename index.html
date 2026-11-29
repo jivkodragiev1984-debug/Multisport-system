@@ -3,180 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Мултиспорт Система v3.2 • Снайперски режим</title>
+<title>Мултиспорт Система v3.2</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: #0d1117; color: #e6edf3; padding-bottom: 75px; }
-  .header { background: #161b22; padding: 14px 16px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
-  .header h1 { font-size: 16px; color: #58a6ff; font-weight: 700; }
-  .badge { background: #238636; color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
-  
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; background: #161b22; margin: 10px; border-radius: 10px; border: 1px solid #30363d; }
-  .stat-box { background: #0d1117; padding: 10px 6px; border-radius: 8px; text-align: center; border: 1px solid #21262d; }
-  .stat-label { font-size: 10px; color: #8b949e; text-transform: uppercase; margin-bottom: 4px; }
-  .stat-val { font-size: 16px; font-weight: 700; color: #3fb950; }
-  .stat-val.blue { color: #58a6ff; }
-  .stat-val.gold { color: #d29922; }
-  .progress-bar { grid-column: span 3; display: flex; justify-content: space-between; font-size: 12px; color: #8b949e; padding-top: 6px; border-top: 1px solid #21262d; }
-
-  .tab-content { display: none; padding: 0 10px; }
-  .tab-content.active { display: block; }
-
-  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
-  .card-title { font-size: 14px; font-weight: 700; color: #58a6ff; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
-  
-  .check-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-  .check-item { display: flex; align-items: center; gap: 10px; background: #0d1117; padding: 10px 12px; border-radius: 8px; border: 1px solid #30363d; font-size: 13px; cursor: pointer; }
-  .check-item input { width: 18px; height: 18px; accent-color: #238636; }
-
-  textarea, input[type="text"], input[type="number"], select { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #e6edf3; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; }
-  textarea { min-height: 85px; resize: vertical; }
-
-  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; color: #fff; cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-  .btn-blue { background: #1f6feb; }
-  .btn-green { background: #238636; }
-  .btn-gold { background: #9e6a03; }
-  .btn-dark { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; }
-
-  .rule-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .rule-table th, .rule-table td { border-bottom: 1px solid #21262d; padding: 8px 4px; text-align: left; vertical-align: top; }
-  .rule-table th { color: #8b949e; font-weight: 600; }
-
-  .bet-item { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
-  .bet-top { display: flex; justify-content: space-between; font-size: 11px; color: #8b949e; margin-bottom: 4px; }
-  .bet-match { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-  .bet-info { font-size: 12px; color: #58a6ff; margin-bottom: 8px; }
-  .bet-actions { display: flex; gap: 6px; }
-  .bet-actions button { flex: 1; padding: 6px; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; }
-
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b22; border-top: 1px solid #30363d; display: flex; height: 62px; z-index: 100; }
-  .nav-btn { flex: 1; background: none; border: none; color: #8b949e; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
-  .nav-btn.active { color: #58a6ff; border-top: 2px solid #58a6ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
+  body { background: #0d1117; color: #e6edf3; padding-bottom: 70px; }
+  .header { background: #161b22; padding: 14px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 16px; color: #58a6ff; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: #161b22; margin: 10px; border-radius: 10px; border: 1px solid #30363d; }
+  .s-box { background: #0d1117; padding: 8px; border-radius: 8px; text-align: center; }
+  .s-lbl { font-size: 10px; color: #8b949e; }
+  .s-val { font-size: 15px; font-weight: bold; color: #3fb950; margin-top: 2px; }
+  .tab { display: none; padding: 0 10px; }
+  .tab.active { display: block; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .title { font-size: 14px; font-weight: bold; color: #58a6ff; margin-bottom: 10px; }
+  .chk { display: flex; align-items: center; gap: 8px; background: #0d1117; padding: 10px; border-radius: 8px; border: 1px solid #30363d; margin-bottom: 8px; font-size: 13px; }
+  textarea, input, select { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
+  .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; color: #fff; cursor: pointer; margin-bottom: 8px; }
+  .b-blue { background: #1f6feb; }
+  .b-green { background: #238636; }
+  .b-gold { background: #9e6a03; }
+  .bet { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+  .b-acts { display: flex; gap: 6px; margin-top: 8px; }
+  .b-acts button { flex: 1; padding: 6px; border: none; border-radius: 6px; color: #fff; font-weight: bold; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b22; border-top: 1px solid #30363d; display: flex; height: 60px; }
+  .n-btn { flex: 1; background: none; border: none; color: #8b949e; font-size: 12px; font-weight: bold; }
+  .n-btn.active { color: #58a6ff; border-top: 2px solid #58a6ff; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>🎯 Мултиспорт Система v3.2</h1>
-  <span class="badge">СНАЙПЕР >63%</span>
+  <h1>🎯 Система v3.2 • Снайпер</h1>
+  <span style="font-size:12px; color:#3fb950;">>63% / 1.60–1.75</span>
 </div>
 
-<div class="stats-grid">
-  <div class="stat-box">
-    <div class="stat-label">Текуща банка</div>
-    <div class="stat-val" id="ui-bank">96.25 €</div>
-  </div>
-  <div class="stat-box">
-    <div class="stat-label">1 Unit (Динамичен)</div>
-    <div class="stat-val blue" id="ui-unit">2.00 €</div>
-  </div>
-  <div class="stat-box">
-    <div class="stat-label">Win Rate</div>
-    <div class="stat-val gold" id="ui-winrate">25%</div>
-  </div>
-  <div class="progress-bar">
-    <span>Цел цикъл: 120.00 € (+20%)</span>
-    <span id="ui-pl">-3.75 € (-1.88 U)</span>
-  </div>
+<div class="stats">
+  <div class="s-box"><div class="s-lbl">ТЕКУЩА БАНКА</div><div class="s-val" id="u-bank">96.25 €</div></div>
+  <div class="s-box"><div class="s-lbl">1 UNIT (ДИНАМИЧЕН)</div><div class="s-val" style="color:#58a6ff;" id="u-unit">2.00 €</div></div>
+  <div class="s-box"><div class="s-lbl">WIN RATE</div><div class="s-val" style="color:#d29922;" id="u-wr">25%</div></div>
 </div>
 
-<!-- ТАБ 1: 11-ФИЛТЪР & СНАЙПЕР ПРОМПТОВЕ -->
-<div id="tab-filter" class="tab-content active">
+<div id="t-scan" class="tab active">
   <div class="card">
-    <div class="card-title">🎛️ Контрол на блоковете (Фаза 2)</div>
-    <div class="check-row">
-      <label class="check-item">
-        <input type="checkbox" id="chk-block-a" checked onchange="syncUI()">
-        <span>✅ <b>Блок А</b> (АХ, 1ПВ 0.0, 2ПВ О1.0, Отборни голове/точки)</span>
-      </label>
-      <label class="check-item">
-        <input type="checkbox" id="chk-block-b" checked onchange="syncUI()">
-        <span>⚡ <b>Блок Б</b> (Азиатски корнери/картони, NBA P+R Props)</span>
-      </label>
-    </div>
-
-    <button class="btn btn-blue" onclick="copyPrompt('phase1')">📋 Копирай ФАЗА 1 (120 ч. + Днес Хокей)</button>
-    
-    <div style="margin-top: 10px;">
-      <textarea id="matches-input" placeholder="Постави тук отсетите мачове от Фаза 1 за скан във Фаза 2..."></textarea>
-    </div>
-
-    <button class="btn btn-green" id="btn-p2" onclick="copyPrompt('phase2')">🎯 Копирай ФАЗА 2 (Избрани блокове)</button>
-    <button class="btn btn-gold" id="btn-p2b" onclick="copyPrompt('blockB')">⚡ Копирай ФАЗА 2 (Само Блок Б)</button>
-  </div>
-
-  <div class="card">
-    <div class="card-title">🛡️ Матрица на защитите (v3.2 • >60% вероятност)</div>
-    <table class="rule-table">
-      <tr><th>Пазар</th><th>Защита & Тригер</th></tr>
-      <tr><td><b>Отборни голове О1.25/1.5</b></td><td>При О1.25 и 1 гол губиш само 1/2. Силен домакин срещу контузена защита.</td></tr>
-      <tr><td><b>1-во ПВ АХ 0.0</b></td><td>Void при Х на почивката. Свеж домакин срещу гост след мач в ШЛ/ЛЕ/ЛК/CHL.</td></tr>
-      <tr><td><b>2-ро ПВ Азиатски О1.0</b></td><td>Void при 1 гол след 46'. Офанзивни лиги (2. Бундеслига, Ередивизи).</td></tr>
-      <tr><td><b>NBA P+R (Точки+Борби)</b></td><td>Само в деня на мача при OUT титуляр. <b>ЗАБРАНА при хендикап >11.5 т.</b></td></tr>
-      <tr><td><b>Хокей (SHL, NL, Liiga)</b></td><td>Сканира се <b>САМО в деня на мача</b> (0–12 ч. преди старта).</td></tr>
-    </table>
+    <div class="title">🤖 Скан с AI (Фаза 1 и Фаза 2)</div>
+    <label class="chk"><input type="checkbox" id="c-a" checked> <span>✅ Блок А (АХ / 1ПВ 0.0 / 2ПВ О1.0 / Отборни)</span></label>
+    <label class="chk"><input type="checkbox" id="c-b" checked> <span>⚡ Блок Б (Корнери / Картони / NBA P+R)</span></label>
+    <button class="btn b-blue" onclick="copyP('phase1')">🤖 Скан с AI: ФАЗА 1 (120 ч. + Днес Хокей)</button>
+    <textarea id="m-in" rows="3" placeholder="Постави отсетите мачове от Фаза 1 тук..."></textarea>
+    <button class="btn b-green" onclick="copyP('phase2')">🤖 Скан с AI: ФАЗА 2 (Избрани блокове)</button>
+    <button class="btn b-gold" onclick="copyP('blockB')">⚡ Скан с AI: Само Блок Б</button>
   </div>
 </div>
 
-<!-- ТАБ 2: ДНЕВНИК НА ЦИКЪЛА -->
-<div id="tab-journal" class="tab-content">
+<div id="t-journal" class="tab">
   <div class="card">
-    <div class="card-title">➕ Нов залог в дневника</div>
-    <input type="text" id="b-match" placeholder="Мач (напр. Олимпиакос - АСВЕЛ)">
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-      <select id="b-block">
-        <option value="Блок А (Основен АХ)">Блок А (Основен)</option>
-        <option value="Блок Б (Специален)">Блок Б (Специален)</option>
-      </select>
-      <select id="b-sport">
-        <option value="⚽ Футбол">⚽ Футбол</option>
-        <option value="🏀 Баскетбол">🏀 Баскетбол</option>
-        <option value="🏒 Хокей">🏒 Хокей</option>
-      </select>
+    <div class="title">➕ Добави в Дневник</div>
+    <input type="text" id="in-m" placeholder="Мач (напр. Арсенал - Брентфорд)">
+    <select id="in-b"><option value="Блок А">Блок А (Основен АХ)</option><option value="Блок Б">Блок Б (Специален)</option></select>
+    <div style="display:flex; gap:8px;">
+      <input type="number" id="in-u" step="0.25" value="1.5" placeholder="Units">
+      <input type="number" id="in-o" step="0.01" value="1.68" placeholder="Коеф.">
     </div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-      <input type="number" id="b-units" step="0.25" value="1.5" placeholder="Единици (U)">
-      <input type="number" id="b-odds" step="0.01" value="1.68" placeholder="Коефициент">
-    </div>
-    <button class="btn btn-green" onclick="addBet()">💾 Добави залог</button>
+    <button class="btn b-green" onclick="addB()">💾 Запиши залог</button>
   </div>
-
   <div class="card">
-    <div class="card-title">📒 Активни и уредени залози</div>
-    <div id="bets-list"></div>
-    <button class="btn btn-dark" onclick="resetBank()" style="margin-top: 10px; font-size: 12px;">🔄 Нулирай банката на 100.00 €</button>
+    <div class="title">📒 Дневник на Цикъла</div>
+    <div id="list"></div>
   </div>
 </div>
 
-<!-- ТАБ 3: АРБИТРАЖ / КАЛКУЛАТОР -->
-<div id="tab-arb" class="tab-content">
+<div id="t-bank" class="tab">
   <div class="card">
-    <div class="card-title">⚖️ Бърз калкулатор единици & стойност</div>
-    <label style="font-size: 12px; color: #8b949e;">Корекция на текуща банка (€):</label>
-    <input type="number" id="manual-bank" step="0.01" value="96.25" onchange="setManualBank()">
-    <div style="font-size: 13px; line-height: 1.6; color: #c9d1d9;">
-      • При банка <b>≤ 85.00 €</b>: 1 Unit = <b>1.50 €</b><br>
-      • При банка <b>85.01 – 109.99 €</b>: 1 Unit = <b>2.00 €</b><br>
-      • При банка <b>≥ 110.00 €</b>: 1 Unit = <b>2.20 €</b>
-    </div>
+    <div class="title">💰 Управление на Банка & Единици</div>
+    <label style="font-size:12px; color:#8b949e;">Промени текуща банка (€):</label>
+    <input type="number" id="in-bank" step="0.01" value="96.25" onchange="updBank()">
+    <p style="font-size:13px; line-height:1.5; color:#c9d1d9;">
+      • Под 85.00 € ➔ 1 Unit = <b>1.50 €</b><br>
+      • 85.01 – 109.99 € ➔ 1 Unit = <b>2.00 €</b><br>
+      • Над 110.00 € ➔ 1 Unit = <b>2.20 €</b>
+    </p>
   </div>
 </div>
-
 <div class="nav">
-  <button class="nav-btn active" onclick="switchTab('filter', this)">🛡️ 11-Филтър</button>
-  <button class="nav-btn" onclick="switchTab('journal', this)">📒 Дневник</button>
-  <button class="nav-btn" onclick="switchTab('arb', this)">⚖️ Банка / U</button>
+  <button class="n-btn active" onclick="go('scan', this)">🤖 Скан с AI</button>
+  <button class="n-btn" onclick="go('journal', this)">📒 Дневник</button>
+  <button class="n-btn" onclick="go('bank', this)">💰 Банка</button>
 </div>
 
 <script>
-  var state = JSON.parse(localStorage.getItem('ms_v32_state')) || {
-    bank: 96.25,
-    startBank: 100.00,
-    bets: [
-      { id: 1, match: "Магдебург - Енерги", sport: "⚽ Футбол", block: "Блок А (Основен АХ)", units: 1.0, odds: 1.60, status: "pending" },
-      { id: 2, match: "Флорида - Тампа", sport: "🏒 Хокей", block: "Блок А (Основен АХ)", units: 1.0, odds: 1.95, status: "lost" },
-      { id: 3, match: "Под 110.5 (НБА)", sport: "🏀 Баскетбол", block: "Блок А (Основен АХ)", units: 1.0, odds: 2.05, status: "lost" },
-      { id: 4, match: "Филаделфия - Хюстън", sport: "🏀 Баскетбол", block: "Блок А (Основен АХ)", units: 1.5, odds: 1.73, status: "lost" },
-      { id: 5, match: "Каролина - Отава", sport: "🏒 Хокей", block: "Блок А (Основен АХ)", units: 2.5, odds: 1.65, status: "won" }
-    ]
+var db = JSON.parse(localStorage.getItem('ms32')) || {
+  bank: 96.25,
+  bets: [
+    { id: 1, m: "Магдебург - Енерги", b: "Блок А", u: 1.0, o: 1.60, s: "pending" },
+    { id: 2, m: "Флорида - Тампа", b: "Блок А", u: 1.0, o: 1.95, s: "lost" },
+    { id: 3, m: "Под 110.5 (НБА)", b: "Блок А", u: 1.0, o: 2.05, s: "lost" },
+    { id: 4, m: "Филаделфия - Хюстън", b: "Блок А", u: 1.5, o: 1.73, s: "lost" },
+    { id: 5, m: "Каролина - Отава", b: "Блок А", u: 2.5, o: 1.65, s: "won" }
+  ]
+};
+
+function getUnitSize(bank) { return bank <= 85.00 ? 1.50 : (bank >= 110.00 ? 2.20 : 2.00); }
+function save() { localStorage.setItem('ms32', JSON.stringify(db)); draw(); }
+
+function go(t, btn) {
+  document.querySelectorAll('.tab').forEach(function(e) { e.classList.remove('active'); });
+  document.querySelectorAll('.n-btn').forEach(function(e) { e.classList.remove('active'); });
+  document.getElementById('t-' + t).classList.add('active');
+  btn.classList.add('active');
+}
+
+function copyP(mode) {
+  var unitEur = getUnitSize(db.bank).toFixed(2);
+  var matches = document.getElementById('m-in').value.trim() || "[ПОСТАВИ МАЧОВЕТЕ ОТ ФАЗА 1]";
+  var a = document.getElementById('c-a').checked;
+  var b = document.getElementById('c-b').checked;
+  var blk = (a && b) ? "Блок А и Блок Б" : (a ? "САМО Блок А" : "САМО Блок Б");
+  var rules = " [ПРАВИЛА v3.2]: Праг >60-66% реална вероятност (1.60-1.75 / до 1.80 за Props). Европейски хокей (SHL, NL, Liiga) САМО в деня на мача (0-12 ч.). Блок А: Отборни голове О1.25/1.5, 1ПВ АХ 0.0, 2ПВ О1.0 (2. Бундеслига/Ередивизи), Отборни точки/шайби. Блок Б: Азиатски корнери/картони, NBA Точки+Борби (P+R) само в деня на мача при OUT титуляр и БЕЗ Blowout Risk >11.5 т.";
+  var p = {
+    phase1: "Пусни ФАЗА 1 (Точки 1–5 • Хирургически режим v3.2) за следващите 5 ДНИ (120 ч.) във Футбол (топ лиги + 2. Bundesliga, Championship, Eredivisie, Pro League), Баскетбол (NBA/Евролига/EuroCup/ABA) и Хокей (NHL + SHL/NL/Liiga само за днешния ден в прозорец 0–12 ч.). Приложи Правило №0, провери за междинни мачове в Европа/CHL и отсей само 4–6 мача с ДВОЕН ТРИГЕР и >66% потенциал." + rules,
+    phase2: "Пусни ФАЗА 2 (Снайперски скан • Точки 6–11 • Филтър: " + blk + ") за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ (Двоен тригер + 0 контра-аргументи, без GTD играчи и без Blowout Risk >11.5 т.). Дай ми максимум 1–2 топ линии в диапазона 1.62–1.75 (>66% вероятност) и залог 1.50 U – 1.75 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules,
+    blockB: "Пусни ФАЗА 2 (Само Блок Б • Точки 6–11) за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ на Азиатски корнери, Азиатски картони или Баскетбол Точки+Борби (P+R) при контузен титуляр (само в деня на мача, без Blowout Risk >11.5 т.). Линии 1.62–1.75 (>66%, до 1.80 за Props) и залог 1.00 U – 1.50 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules
   };
+  if (navigator.clipboard) { navigator.clipboard.writeText(p[mode]).then(function() { alert("✅ Копирано! 1 Unit = " + unitEur + " €"); }); }
+  else { prompt("Копирай:", p[mode]); }
+}
+
+function addB() {
+  var m = document.getElementById('in-m').value.trim();
+  if (!m) return;
+  db.bets.unshift({ id: Date.now(), m: m, b: document.getElementById('in-b').value, u: parseFloat(document.getElementById('in-u').value) || 1, o: parseFloat(document.getElementById('in-o').value) || 1.65, s: "pending" });
+  document.getElementById('in-m').value = "";
+  save();
+}
+
+function setS(id, st) {
+  var u = getUnitSize(db.bank);
+  db.bets.forEach(function(x) {
+    if (x.id === id && x.s === "pending") {
+      if (st === "won") db.bank += (x.u * u) * (x.o - 1);
+      if (st === "lost") db.bank -= (x.u * u);
+      x.s = st;
+    }
+  });
+  save();
+}
+
+function updBank() {
+  var v = parseFloat(document.getElementById('in-bank').value);
+  if (v > 0) { db.bank = v; save(); }
+}
+
+function draw() {
+  var u = getUnitSize(db.bank);
+  document.getElementById('u-bank').innerText = db.bank.toFixed(2) + " €";
+  document.getElementById('u-unit').innerText = u.toFixed(2) + " €";
+  document.getElementById('in-bank').value = db.bank.toFixed(2);
+  var set = db.bets.filter(function(x) { return x.s === "won" || x.s === "lost"; });
+  var won = db.bets.filter(function(x) { return x.s === "won"; });
+  document.getElementById('u-wr').innerText = (set.length ? Math.round(won.length / set.length * 100) : 0) + "%";
+  var l = document.getElementById('list');
+  l.innerHTML = "";
+  db.bets.forEach(function(x) {
+    var st = x.s === "pending" ? "⏳ Чакащ" : (x.s === "won" ? "✅ Печели" : (x.s === "lost" ? "❌ Губи" : "⚪ Void"));
+    l.innerHTML += '<div class="bet"><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b949e;"><span>' + x.b + '</span><span>' + st + '</span></div><div style="font-weight:bold;margin:4px 0;">' + x.m + '</div><div style="font-size:12px;color:#58a6ff;">Залог: ' + x.u + ' U (' + (x.u * u).toFixed(2) + ' €) @ ' + x.o.toFixed(2) + '</div><div class="b-acts"><button style="background:#238636;" onclick="setS(' + x.id + ',\'won\')">✓ Печели</button><button style="background:#da3633;" onclick="setS(' + x.id + ',\'lost\')">✕ Губи</button><button style="background:#30363d;" onclick="setS(' + x.id + ',\'void\')">↺ Void</button></div></div>';
+  });
+}
+draw();
+</script>
+</body>
+</html>
