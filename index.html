@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Мултиспорт Система v3.2</title>
+<title>Мултиспорт Система v3.2 • Quant</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
-  body { background: #0d1117; color: #e6edf3; padding-bottom: 70px; }
+  body { background: #0d1117; color: #e6edf3; padding-bottom: 75px; }
   .header { background: #161b22; padding: 14px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; }
   .header h1 { font-size: 16px; color: #58a6ff; }
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: #161b22; margin: 10px; border-radius: 10px; border: 1px solid #30363d; }
@@ -16,65 +16,84 @@
   .tab { display: none; padding: 0 10px; }
   .tab.active { display: block; }
   .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-  .title { font-size: 14px; font-weight: bold; color: #58a6ff; margin-bottom: 10px; }
+  .title { font-size: 14px; font-weight: bold; color: #58a6ff; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
   .chk { display: flex; align-items: center; gap: 8px; background: #0d1117; padding: 10px; border-radius: 8px; border: 1px solid #30363d; margin-bottom: 8px; font-size: 13px; }
   textarea, input, select { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
   .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; color: #fff; cursor: pointer; margin-bottom: 8px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .b-blue { background: #1f6feb; }
   .b-green { background: #238636; }
   .b-gold { background: #9e6a03; }
   .ai-out { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; margin-top: 8px; display: none; color: #e6edf3; }
-  .bet { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+  .pick-card { background: #161b22; border-left: 4px solid #3fb950; border-top: 1px solid #30363d; border-right: 1px solid #30363d; border-bottom: 1px solid #30363d; border-radius: 6px; padding: 10px; margin-bottom: 8px; }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #238636; color: #fff; margin-right: 4px; }
+  .badge-ev { background: #1f6feb; }
+  .bet { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
   .b-acts { display: flex; gap: 6px; margin-top: 8px; }
-  .b-acts button { flex: 1; padding: 6px; border: none; border-radius: 6px; color: #fff; font-weight: bold; }
-  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b22; border-top: 1px solid #30363d; display: flex; height: 60px; }
-  .n-btn { flex: 1; background: none; border: none; color: #8b949e; font-size: 12px; font-weight: bold; }
+  .b-acts button { flex: 1; padding: 6px; border: none; border-radius: 6px; color: #fff; font-weight: bold; cursor: pointer; }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b22; border-top: 1px solid #30363d; display: flex; height: 60px; z-index: 100; }
+  .n-btn { flex: 1; background: none; border: none; color: #8b949e; font-size: 12px; font-weight: bold; cursor: pointer; }
   .n-btn.active { color: #58a6ff; border-top: 2px solid #58a6ff; }
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1>🎯 Система v3.2 • Снайпер</h1>
-  <span style="font-size:12px; color:#3fb950;">>63% / 1.60–1.75</span>
+  <h1>🎯 Система v3.2 • Quant Снайпер</h1>
+  <span style="font-size:12px; color:#3fb950;">≥66% Prob | +4% EV</span>
 </div>
 
 <div class="stats">
   <div class="s-box"><div class="s-lbl">ТЕКУЩА БАНКА</div><div class="s-val" id="u-bank">96.25 €</div></div>
   <div class="s-box"><div class="s-lbl">1 UNIT (ДИНАМИЧЕН)</div><div class="s-val" style="color:#58a6ff;" id="u-unit">2.00 €</div></div>
-  <div class="s-box"><div class="s-lbl">WIN RATE</div><div class="s-val" style="color:#d29922;" id="u-wr">25%</div></div>
+  <div class="s-box"><div class="s-lbl">WIN RATE / BRIER</div><div class="s-val" style="color:#d29922;" id="u-wr">25%</div></div>
 </div>
 
+<!-- ТАБ 1: AI СКАН -->
 <div id="t-scan" class="tab active">
   <div class="card">
     <div class="title">🔑 Gemini AI Настройка</div>
-    <input type="password" id="api-key" placeholder="Постави Gemini API Key (AQ... или AIza...)" onchange="saveKey()">
+    <input type="password" id="api-key" placeholder="Постави Gemini API Key (AIza...)" onchange="saveKey()">
   </div>
   <div class="card">
-    <div class="title">🤖 Директен AI Скан (Търси само в нета)</div>
+    <div class="title">🤖 Математически AI Скан</div>
     <label class="chk"><input type="checkbox" id="c-a" checked> <span>✅ Блок А (АХ / 1ПВ 0.0 / 2ПВ О1.0 / Отборни)</span></label>
     <label class="chk"><input type="checkbox" id="c-b" checked> <span>⚡ Блок Б (Корнери / Картони / NBA P+R)</span></label>
-    <button class="btn b-blue" onclick="runAI('phase1')">🚀 Стартирай ФАЗА 1 (120 ч. + Днес Хокей)</button>
-    <textarea id="m-in" rows="3" placeholder="Отсетите мачове от Фаза 1 (попълват се и автоматично)..."></textarea>
-    <button class="btn b-green" onclick="runAI('phase2')">🎯 Стартирай ФАЗА 2 (Избрани блокове)</button>
-    <button class="btn b-gold" onclick="runAI('blockB')">⚡ Стартирай Само Блок Б</button>
+    
+    <button class="btn b-blue" id="btn-p1" onclick="runAI('phase1')">🚀 ФАЗА 1: Скан + Математически Филтър</button>
+    <textarea id="m-in" rows="3" placeholder="Отсетите мачове от Фаза 1 (попълват се автоматично)..."></textarea>
+    <button class="btn b-green" id="btn-p2" onclick="runAI('phase2')">🎯 ФАЗА 2: Дълбок Одит & Финални Залози</button>
+    <button class="btn b-gold" id="btn-bb" onclick="runAI('blockB')">⚡ Само Блок Б (Корнери / Картони / P+R)</button>
+    
     <div id="ai-res" class="ai-out"></div>
   </div>
 </div>
+
+<!-- ТАБ 2: ДНЕВНИК & ВАЛИДАЦИЯ -->
 <div id="t-journal" class="tab">
   <div class="card">
+    <div class="title">📊 Статистическа Валидация (Модел v3.2)</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+      <div class="s-box"><div class="s-lbl">BRIER SCORE (Цел &lt;0.21)</div><div class="s-val" id="val-brier">N/A</div></div>
+      <div class="s-box"><div class="s-lbl">СРЕДНА ОЧАКВАНА ВЕР.</div><div class="s-val" style="color:#58a6ff;" id="val-exp">N/A</div></div>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="title">➕ Добави в Дневник</div>
-    <input type="text" id="in-m" placeholder="Мач (напр. Арсенал - Брентфорд)">
-    <select id="in-b"><option value="Блок А">Блок А (Основен АХ)</option><option value="Блок Б">Блок Б (Специален)</option></select>
+    <input type="text" id="in-m" placeholder="Мач + Пазар (напр. Фейенорд-Аякс 2ПВ О1.0)">
+    <select id="in-b"><option value="Блок А">Блок А (Основен)</option><option value="Блок Б">Блок Б (Специален)</option></select>
     <div style="display:flex; gap:8px;">
       <input type="number" id="in-u" step="0.25" value="1.5" placeholder="Units">
       <input type="number" id="in-o" step="0.01" value="1.68" placeholder="Коеф.">
+      <input type="number" id="in-p" step="1" value="68" placeholder="AI Вер. %">
     </div>
     <button class="btn b-green" onclick="addB()">💾 Запиши залог</button>
   </div>
   <div class="card"><div class="title">📒 Дневник на Цикъла</div><div id="list"></div></div>
 </div>
 
+<!-- ТАБ 3: БАНКА -->
 <div id="t-bank" class="tab">
   <div class="card">
     <div class="title">💰 Управление на Банка & Единици</div>
@@ -93,82 +112,77 @@
   <button class="n-btn" onclick="go('journal', this)">📒 Дневник</button>
   <button class="n-btn" onclick="go('bank', this)">💰 Банка</button>
 </div>
+
 <script>
-var db = JSON.parse(localStorage.getItem('ms32')) || {
-  bank: 96.25,
-  bets: [
-    { id: 1, m: "Магдебург - Енерги", b: "Блок А", u: 1.0, o: 1.60, s: "pending" },
-    { id: 2, m: "Флорида - Тампа", b: "Блок А", u: 1.0, o: 1.95, s: "lost" },
-    { id: 3, m: "Под 110.5 (НБА)", b: "Блок А", u: 1.0, o: 2.05, s: "lost" },
-    { id: 4, m: "Филаделфия - Хюстън", b: "Блок А", u: 1.5, o: 1.73, s: "lost" },
-    { id: 5, m: "Каролина - Отава", b: "Блок А", u: 2.5, o: 1.65, s: "won" }
-  ]
+// ==========================================
+// 1. МАТЕМАТИЧЕСКИ МОДЕЛ (v3.2 QUANT ENGINE)
+// ==========================================
+const MathModel = {
+  factorial(n) { return n <= 1 ? 1 : n * this.factorial(n - 1); },
+  poissonProb(lambda, k) { return (Math.pow(lambda, k) * Math.exp(-lambda)) / this.factorial(k); },
+  poissonOver(lambda, line) {
+    const threshold = Math.floor(line);
+    let cumProb = 0;
+    for (let k = 0; k <= threshold; k++) cumProb += this.poissonProb(lambda, k);
+    return 1 - cumProb;
+  },
+  normalOver(projected, line, stdDev) {
+    const z = (line - projected) / stdDev;
+    const t = 1 / (1 + 0.2316419 * Math.abs(z));
+    const d = 0.3989423 * Math.exp((-z * z) / 2);
+    let prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    if (z > 0) prob = 1 - prob;
+    return prob;
+  },
+  calcFootballTeamGoals(teamXG, oppXGA, line = 1.5, isHome = true) {
+    const homeFactor = isHome ? 1.12 : 0.90;
+    const lambda = ((teamXG + oppXGA) / 2) * homeFactor;
+    if (line === 1.25) {
+      const p0 = this.poissonProb(lambda, 0);
+      const p1 = this.poissonProb(lambda, 1);
+      return (1 - (p0 + p1)) + (p1 * 0.25);
+    }
+    return this.poissonOver(lambda, line);
+  },
+  calc2HOver1(team2HxG, opp2HxGA) {
+    const lambda2H = team2HxG + opp2HxGA;
+    const p0 = this.poissonProb(lambda2H, 0);
+    const p1 = this.poissonProb(lambda2H, 1);
+    return (1 - (p0 + p1)) / (1 - p1);
+  },
+  calc1HAH0(team1HxG, opp1HxG) {
+    let winProb = 0, drawProb = 0;
+    for (let i = 0; i <= 5; i++) {
+      for (let j = 0; j <= 5; j++) {
+        const p = this.poissonProb(team1HxG, i) * this.poissonProb(opp1HxG, j);
+        if (i > j) winProb += p;
+        if (i === j) drawProb += p;
+      }
+    }
+    return winProb / (1 - drawProb);
+  },
+  calcAsianCorners(tFor, tAg, oFor, oAg, line) {
+    const totalLambda = ((tFor + oAg) / 2) + ((oFor + tAg) / 2);
+    return this.normalOver(totalLambda, line, 3.1);
+  },
+  calcAsianCards(tCards, oCards, refAvg, line, isDerby = false) {
+    let proj = ((tCards + oCards) * 0.65) + (refAvg * 0.35);
+    if (isDerby) proj *= 1.15;
+    return this.normalOver(proj, line, 1.85);
+  },
+  calcNbaPR(seasonAvg, usageBoost, oppDefFactor, line, spread) {
+    if (Math.abs(spread) > 11.5) return 0; // Blowout защита
+    const proj = seasonAvg * (1 + usageBoost) * oppDefFactor;
+    return this.normalOver(proj, line, 6.8);
+  },
+  calcTeamTotals(teamAvg, oppAllowed, line, sport = 'basketball') {
+    const proj = (teamAvg + oppAllowed) / 2;
+    return this.normalOver(proj, line, sport === 'basketball' ? 11.2 : 1.65);
+  },
+  calculateEV(realProb, bookieOdds) {
+    return (realProb * bookieOdds) - 1;
+  }
 };
 
-document.getElementById('api-key').value = localStorage.getItem('gem_key') || '';
-function saveKey() { localStorage.setItem('gem_key', document.getElementById('api-key').value.trim()); }
-function getUnitSize(bank) { return bank <= 85.00 ? 1.50 : (bank >= 110.00 ? 2.20 : 2.00); }
-function save() { localStorage.setItem('ms32', JSON.stringify(db)); draw(); }
-
-function go(t, btn) {
-  document.querySelectorAll('.tab').forEach(function(e) { e.classList.remove('active'); });
-  document.querySelectorAll('.n-btn').forEach(function(e) { e.classList.remove('active'); });
-  document.getElementById('t-' + t).classList.add('active');
-  btn.classList.add('active');
-}
-
-function buildPrompt(mode) {
-  var unitEur = getUnitSize(db.bank).toFixed(2);
-  var matches = document.getElementById('m-in').value.trim() || "[ПОСТАВИ МАЧОВЕТЕ ОТ ФАЗА 1]";
-  var a = document.getElementById('c-a').checked;
-  var b = document.getElementById('c-b').checked;
-  var blk = (a && b) ? "Блок А и Блок Б" : (a ? "САМО Блок А" : "САМО Блок Б");
-  var rules = " [ПРАВИЛА v3.2]: Праг >60-66% реална вероятност (1.60-1.75 / до 1.80 за Props). Европейски хокей (SHL, NL, Liiga) САМО в деня на мача (0-12 ч.). Блок А: Отборни голове О1.25/1.5, 1ПВ АХ 0.0, 2ПВ О1.0 (2. Бундеслига/Ередивизи), Отборни точки/шайби. Блок Б: Азиатски корнери/картони, NBA Точки+Борби (P+R) само в деня на мача при OUT титуляр и БЕЗ Blowout Risk >11.5 т.";
-  if (mode === 'phase1') return "Пусни ФАЗА 1 (Точки 1–5 • Хирургически режим v3.2) за следващите 5 ДНИ (120 ч.) във Футбол (топ лиги + 2. Bundesliga, Championship, Eredivisie, Pro League), Баскетбол (NBA/Евролига/EuroCup/ABA) и Хокей (NHL + SHL/NL/Liiga само за днешния ден в прозорец 0–12 ч.). Приложи Правило №0, провери за междинни мачове в Европа/CHL и отсей само 4–6 мача с ДВОЕН ТРИГЕР и >66% потенциал." + rules;
-  if (mode === 'phase2') return "Пусни ФАЗА 2 (Снайперски скан • Точки 6–11 • Филтър: " + blk + ") за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ (Двоен тригер + 0 контра-аргументи, без GTD играчи и без Blowout Risk >11.5 т.). Дай ми максимум 1–2 топ линии в диапазона 1.62–1.75 (>66% вероятност) и залог 1.50 U – 1.75 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules;
-  return "Пусни ФАЗА 2 (Само Блок Б • Точки 6–11) за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ на Азиатски корнери, Азиатски картони или Баскетбол Точки+Борби (P+R) при контузен титуляр (само в деня на мача, без Blowout Risk >11.5 т.). Линии 1.62–1.75 (>66%, до 1.80 за Props) и залог 1.00 U – 1.50 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules;
-}
-function addB() {
-  var m = document.getElementById('in-m').value.trim();
-  if (!m) return;
-  db.bets.unshift({ id: Date.now(), m: m, b: document.getElementById('in-b').value, u: parseFloat(document.getElementById('in-u').value) || 1, o: parseFloat(document.getElementById('in-o').value) || 1.65, s: "pending" });
-  document.getElementById('in-m').value = "";
-  save();
-}
-
-function setS(id, st) {
-  var u = getUnitSize(db.bank);
-  db.bets.forEach(function(x) {
-    if (x.id === id && x.s === "pending") {
-      if (st === "won") db.bank += (x.u * u) * (x.o - 1);
-      if (st === "lost") db.bank -= (x.u * u);
-      x.s = st;
-    }
-  });
-  save();
-}
-
-function updBank() {
-  var v = parseFloat(document.getElementById('in-bank').value);
-  if (v > 0) { db.bank = v; save(); }
-}
-
-function draw() {
-  var u = getUnitSize(db.bank);
-  document.getElementById('u-bank').innerText = db.bank.toFixed(2) + " €";
-  document.getElementById('u-unit').innerText = u.toFixed(2) + " €";
-  document.getElementById('in-bank').value = db.bank.toFixed(2);
-  var set = db.bets.filter(function(x) { return x.s === "won" || x.s === "lost"; });
-  var won = db.bets.filter(function(x) { return x.s === "won"; });
-  document.getElementById('u-wr').innerText = (set.length ? Math.round(won.length / set.length * 100) : 0) + "%";
-  var l = document.getElementById('list');
-  l.innerHTML = "";
-  db.bets.forEach(function(x) {
-    var st = x.s === "pending" ? "⏳ Чакащ" : (x.s === "won" ? "✅ Печели" : (x.s === "lost" ? "❌ Губи" : "⚪ Void"));
-    l.innerHTML += '<div class="bet"><div style="display:flex;justify-content:space-between;font-size:11px;color:#8b949e;"><span>' + x.b + '</span><span>' + st + '</span></div><div style="font-weight:bold;margin:4px 0;">' + x.m + '</div><div style="font-size:12px;color:#58a6ff;">Залог: ' + x.u + ' U (' + (x.u * u).toFixed(2) + ' €) @ ' + x.o.toFixed(2) + '</div><div class="b-acts"><button style="background:#238636;" onclick="setS(' + x.id + ',\'won\')">✓ Печели</button><button style="background:#da3633;" onclick="setS(' + x.id + ',\'lost\')">✕ Губи</button><button style="background:#30363d;" onclick="setS(' + x.id + ',\'void\')">↺ Void</button></div></div>';
-  });
-}
-draw();
-</script>
-</body>
-</html>
+// ==========================================
+// 2. УПРАВЛЕНИЕ НА ДАННИ & ВАЛИДАЦИЯ
