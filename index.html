@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bg">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Мултиспорт Система v3.2 • Quant</title>
+<title>Multisport System v3.2 • Quant Sniper</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; }
   body { background: #0d1117; color: #e6edf3; padding-bottom: 75px; }
@@ -20,7 +20,6 @@
   .chk { display: flex; align-items: center; gap: 8px; background: #0d1117; padding: 10px; border-radius: 8px; border: 1px solid #30363d; margin-bottom: 8px; font-size: 13px; }
   textarea, input, select { width: 100%; background: #0d1117; border: 1px solid #30363d; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }
   .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; color: #fff; cursor: pointer; margin-bottom: 8px; }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .b-blue { background: #1f6feb; }
   .b-green { background: #238636; }
   .b-gold { background: #9e6a03; }
@@ -39,84 +38,81 @@
 <body>
 
 <div class="header">
-  <h1>🎯 Система v3.2 • Quant Снайпер</h1>
+  <h1>🎯 System v3.2 • Quant Sniper</h1>
   <span style="font-size:12px; color:#3fb950;">≥66% Prob | +4% EV</span>
 </div>
 
 <div class="stats">
-  <div class="s-box"><div class="s-lbl">ТЕКУЩА БАНКА</div><div class="s-val" id="u-bank">96.25 €</div></div>
-  <div class="s-box"><div class="s-lbl">1 UNIT (ДИНАМИЧЕН)</div><div class="s-val" style="color:#58a6ff;" id="u-unit">2.00 €</div></div>
-  <div class="s-box"><div class="s-lbl">WIN RATE / BRIER</div><div class="s-val" style="color:#d29922;" id="u-wr">25%</div></div>
+  <div class="s-box"><div class="s-lbl">CURRENT BANK</div><div class="s-val" id="u-bank">96.25 €</div></div>
+  <div class="s-box"><div class="s-lbl">1 UNIT (DYNAMIC)</div><div class="s-val" style="color:#58a6ff;" id="u-unit">2.00 €</div></div>
+  <div class="s-box"><div class="s-lbl">WIN RATE</div><div class="s-val" style="color:#d29922;" id="u-wr">25%</div></div>
 </div>
 
-<!-- ТАБ 1: AI СКАН -->
+<!-- TAB 1: AI SCAN -->
 <div id="t-scan" class="tab active">
   <div class="card">
-    <div class="title">🔑 Gemini AI Настройка</div>
-    <input type="password" id="api-key" placeholder="Постави Gemini API Key (AIza...)" onchange="saveKey()">
+    <div class="title">🔑 Gemini AI Setup</div>
+    <input type="password" id="api-key" placeholder="Paste Gemini API Key (AIza...)" onchange="saveKey()">
   </div>
   <div class="card">
-    <div class="title">🤖 Математически AI Скан</div>
-    <label class="chk"><input type="checkbox" id="c-a" checked> <span>✅ Блок А (АХ / 1ПВ 0.0 / 2ПВ О1.0 / Отборни)</span></label>
-    <label class="chk"><input type="checkbox" id="c-b" checked> <span>⚡ Блок Б (Корнери / Картони / NBA P+R)</span></label>
+    <div class="title">🤖 Quantitative AI Scan</div>
+    <label class="chk"><input type="checkbox" id="c-a" checked> <span>✅ Block A (AH / 1H 0.0 / 2H O1.0 / Team Totals)</span></label>
+    <label class="chk"><input type="checkbox" id="c-b" checked> <span>⚡ Block B (Corners / Cards / NBA P+R)</span></label>
     
-    <button class="btn b-blue" id="btn-p1" onclick="runAI('phase1')">🚀 ФАЗА 1: Скан + Математически Филтър</button>
-    <textarea id="m-in" rows="3" placeholder="Отсетите мачове от Фаза 1 (попълват се автоматично)..."></textarea>
-    <button class="btn b-green" id="btn-p2" onclick="runAI('phase2')">🎯 ФАЗА 2: Дълбок Одит & Финални Залози</button>
-    <button class="btn b-gold" id="btn-bb" onclick="runAI('blockB')">⚡ Само Блок Б (Корнери / Картони / P+R)</button>
+    <button class="btn b-blue" onclick="runAI('phase1')">🚀 PHASE 1: Scan + Math Filter</button>
+    <textarea id="m-in" rows="3" placeholder="Filtered matches from Phase 1 (auto-populated)..."></textarea>
+    <button class="btn b-green" onclick="runAI('phase2')">🎯 PHASE 2: Deep Audit & Final Bets</button>
+    <button class="btn b-gold" onclick="runAI('blockB')">⚡ Block B Only (Corners / Cards / P+R)</button>
     
     <div id="ai-res" class="ai-out"></div>
   </div>
 </div>
 
-<!-- ТАБ 2: ДНЕВНИК & ВАЛИДАЦИЯ -->
+<!-- TAB 2: JOURNAL & VALIDATION -->
 <div id="t-journal" class="tab">
   <div class="card">
-    <div class="title">📊 Статистическа Валидация (Модел v3.2)</div>
+    <div class="title">📊 Statistical Validation (Model v3.2)</div>
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
-      <div class="s-box"><div class="s-lbl">BRIER SCORE (Цел &lt;0.21)</div><div class="s-val" id="val-brier">N/A</div></div>
-      <div class="s-box"><div class="s-lbl">СРЕДНА ОЧАКВАНА ВЕР.</div><div class="s-val" style="color:#58a6ff;" id="val-exp">N/A</div></div>
+      <div class="s-box"><div class="s-lbl">BRIER SCORE (Target &lt;0.21)</div><div class="s-val" id="val-brier">N/A</div></div>
+      <div class="s-box"><div class="s-lbl">AVG EXPECTED PROB</div><div class="s-val" style="color:#58a6ff;" id="val-exp">N/A</div></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="title">➕ Добави в Дневник</div>
-    <input type="text" id="in-m" placeholder="Мач + Пазар (напр. Фейенорд-Аякс 2ПВ О1.0)">
-    <select id="in-b"><option value="Блок А">Блок А (Основен)</option><option value="Блок Б">Блок Б (Специален)</option></select>
+    <div class="title">➕ Add to Journal</div>
+    <input type="text" id="in-m" placeholder="Match + Market (e.g. Feyenoord - Ajax 2H O1.0)">
+    <select id="in-b"><option value="Block A">Block A (Main)</option><option value="Block B">Block B (Specials)</option></select>
     <div style="display:flex; gap:8px;">
       <input type="number" id="in-u" step="0.25" value="1.5" placeholder="Units">
-      <input type="number" id="in-o" step="0.01" value="1.68" placeholder="Коеф.">
-      <input type="number" id="in-p" step="1" value="68" placeholder="AI Вер. %">
+      <input type="number" id="in-o" step="0.01" value="1.68" placeholder="Odds">
+      <input type="number" id="in-p" step="1" value="68" placeholder="AI Prob %">
     </div>
-    <button class="btn b-green" onclick="addB()">💾 Запиши залог</button>
+    <button class="btn b-green" onclick="addB()">💾 Save Bet</button>
   </div>
-  <div class="card"><div class="title">📒 Дневник на Цикъла</div><div id="list"></div></div>
+  <div class="card"><div class="title">📒 Cycle Journal</div><div id="list"></div></div>
 </div>
 
-<!-- ТАБ 3: БАНКА -->
+<!-- TAB 3: BANKROLL -->
 <div id="t-bank" class="tab">
   <div class="card">
-    <div class="title">💰 Управление на Банка & Единици</div>
-    <label style="font-size:12px; color:#8b949e;">Промени текуща банка (€):</label>
+    <div class="title">💰 Bankroll & Unit Management</div>
+    <label style="font-size:12px; color:#8b949e;">Update Current Bankroll (€):</label>
     <input type="number" id="in-bank" step="0.01" value="96.25" onchange="updBank()">
     <p style="font-size:13px; line-height:1.5; color:#c9d1d9;">
-      • Под 85.00 € ➔ 1 Unit = <b>1.50 €</b><br>
+      • Below 85.00 € ➔ 1 Unit = <b>1.50 €</b><br>
       • 85.01 – 109.99 € ➔ 1 Unit = <b>2.00 €</b><br>
-      • Над 110.00 € ➔ 1 Unit = <b>2.20 €</b>
+      • Above 110.00 € ➔ 1 Unit = <b>2.20 €</b>
     </p>
   </div>
 </div>
 
 <div class="nav">
-  <button class="n-btn active" onclick="go('scan', this)">🤖 Скан с AI</button>
-  <button class="n-btn" onclick="go('journal', this)">📒 Дневник</button>
-  <button class="n-btn" onclick="go('bank', this)">💰 Банка</button>
+  <button class="n-btn active" onclick="go('scan', this)">🤖 AI Scan</button>
+  <button class="n-btn" onclick="go('journal', this)">📒 Journal</button>
+  <button class="n-btn" onclick="go('bank', this)">💰 Bankroll</button>
 </div>
 
 <script>
-// ==========================================
-// 1. МАТЕМАТИЧЕСКИ МОДЕЛ (v3.2 QUANT ENGINE)
-// ==========================================
 const MathModel = {
   factorial(n) { return n <= 1 ? 1 : n * this.factorial(n - 1); },
   poissonProb(lambda, k) { return (Math.pow(lambda, k) * Math.exp(-lambda)) / this.factorial(k); },
@@ -171,7 +167,7 @@ const MathModel = {
     return this.normalOver(proj, line, 1.85);
   },
   calcNbaPR(seasonAvg, usageBoost, oppDefFactor, line, spread) {
-    if (Math.abs(spread) > 11.5) return 0; // Blowout защита
+    if (Math.abs(spread) > 11.5) return 0;
     const proj = seasonAvg * (1 + usageBoost) * oppDefFactor;
     return this.normalOver(proj, line, 6.8);
   },
@@ -184,5 +180,10 @@ const MathModel = {
   }
 };
 
-// ==========================================
-// 2. УПРАВЛЕНИЕ НА ДАННИ & ВАЛИДАЦИЯ
+var db = JSON.parse(localStorage.getItem('ms32')) || {
+  bank: 96.25,
+  bets: [
+    { id: 1, m: "Magdeburg - Energie", b: "Block A", u: 1.0, o: 1.60, p: 0.67, s: "pending" },
+    { id: 2, m: "Florida - Tampa Bay", b: "Block A", u: 1.0, o: 1.95, p: 0.60, s: "lost" },
+    { id: 3, m: "Under 110.5 (NBA)", b: "Block A", u: 1.0, o: 2.05, p: 0.58, s: "lost" },
+    { id: 4, m: "Philadelphia - Houston", b: "Block A", u: 1.5, o: 1.73, p: 0.66, s: "lost" },
