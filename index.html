@@ -23,6 +23,7 @@
   .b-blue { background: #1f6feb; }
   .b-green { background: #238636; }
   .b-gold { background: #9e6a03; }
+  .ai-out { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; font-size: 13px; line-height: 1.5; white-space: pre-wrap; margin-top: 8px; display: none; color: #e6edf3; }
   .bet { background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
   .b-acts { display: flex; gap: 6px; margin-top: 8px; }
   .b-acts button { flex: 1; padding: 6px; border: none; border-radius: 6px; color: #fff; font-weight: bold; }
@@ -46,16 +47,20 @@
 
 <div id="t-scan" class="tab active">
   <div class="card">
-    <div class="title">🤖 Скан с AI (Фаза 1 и Фаза 2)</div>
+    <div class="title">🔑 Gemini AI Настройка</div>
+    <input type="password" id="api-key" placeholder="Постави Gemini API Key (AQ... или AIza...)" onchange="saveKey()">
+  </div>
+  <div class="card">
+    <div class="title">🤖 Директен AI Скан (Търси само в нета)</div>
     <label class="chk"><input type="checkbox" id="c-a" checked> <span>✅ Блок А (АХ / 1ПВ 0.0 / 2ПВ О1.0 / Отборни)</span></label>
     <label class="chk"><input type="checkbox" id="c-b" checked> <span>⚡ Блок Б (Корнери / Картони / NBA P+R)</span></label>
-    <button class="btn b-blue" onclick="copyP('phase1')">🤖 Скан с AI: ФАЗА 1 (120 ч. + Днес Хокей)</button>
-    <textarea id="m-in" rows="3" placeholder="Постави отсетите мачове от Фаза 1 тук..."></textarea>
-    <button class="btn b-green" onclick="copyP('phase2')">🤖 Скан с AI: ФАЗА 2 (Избрани блокове)</button>
-    <button class="btn b-gold" onclick="copyP('blockB')">⚡ Скан с AI: Само Блок Б</button>
+    <button class="btn b-blue" onclick="runAI('phase1')">🚀 Стартирай ФАЗА 1 (120 ч. + Днес Хокей)</button>
+    <textarea id="m-in" rows="3" placeholder="Отсетите мачове от Фаза 1 (попълват се и автоматично)..."></textarea>
+    <button class="btn b-green" onclick="runAI('phase2')">🎯 Стартирай ФАЗА 2 (Избрани блокове)</button>
+    <button class="btn b-gold" onclick="runAI('blockB')">⚡ Стартирай Само Блок Б</button>
+    <div id="ai-res" class="ai-out"></div>
   </div>
 </div>
-
 <div id="t-journal" class="tab">
   <div class="card">
     <div class="title">➕ Добави в Дневник</div>
@@ -67,10 +72,7 @@
     </div>
     <button class="btn b-green" onclick="addB()">💾 Запиши залог</button>
   </div>
-  <div class="card">
-    <div class="title">📒 Дневник на Цикъла</div>
-    <div id="list"></div>
-  </div>
+  <div class="card"><div class="title">📒 Дневник на Цикъла</div><div id="list"></div></div>
 </div>
 
 <div id="t-bank" class="tab">
@@ -85,12 +87,12 @@
     </p>
   </div>
 </div>
+
 <div class="nav">
   <button class="n-btn active" onclick="go('scan', this)">🤖 Скан с AI</button>
   <button class="n-btn" onclick="go('journal', this)">📒 Дневник</button>
   <button class="n-btn" onclick="go('bank', this)">💰 Банка</button>
 </div>
-
 <script>
 var db = JSON.parse(localStorage.getItem('ms32')) || {
   bank: 96.25,
@@ -103,6 +105,8 @@ var db = JSON.parse(localStorage.getItem('ms32')) || {
   ]
 };
 
+document.getElementById('api-key').value = localStorage.getItem('gem_key') || '';
+function saveKey() { localStorage.setItem('gem_key', document.getElementById('api-key').value.trim()); }
 function getUnitSize(bank) { return bank <= 85.00 ? 1.50 : (bank >= 110.00 ? 2.20 : 2.00); }
 function save() { localStorage.setItem('ms32', JSON.stringify(db)); draw(); }
 
@@ -113,22 +117,17 @@ function go(t, btn) {
   btn.classList.add('active');
 }
 
-function copyP(mode) {
+function buildPrompt(mode) {
   var unitEur = getUnitSize(db.bank).toFixed(2);
   var matches = document.getElementById('m-in').value.trim() || "[ПОСТАВИ МАЧОВЕТЕ ОТ ФАЗА 1]";
   var a = document.getElementById('c-a').checked;
   var b = document.getElementById('c-b').checked;
   var blk = (a && b) ? "Блок А и Блок Б" : (a ? "САМО Блок А" : "САМО Блок Б");
   var rules = " [ПРАВИЛА v3.2]: Праг >60-66% реална вероятност (1.60-1.75 / до 1.80 за Props). Европейски хокей (SHL, NL, Liiga) САМО в деня на мача (0-12 ч.). Блок А: Отборни голове О1.25/1.5, 1ПВ АХ 0.0, 2ПВ О1.0 (2. Бундеслига/Ередивизи), Отборни точки/шайби. Блок Б: Азиатски корнери/картони, NBA Точки+Борби (P+R) само в деня на мача при OUT титуляр и БЕЗ Blowout Risk >11.5 т.";
-  var p = {
-    phase1: "Пусни ФАЗА 1 (Точки 1–5 • Хирургически режим v3.2) за следващите 5 ДНИ (120 ч.) във Футбол (топ лиги + 2. Bundesliga, Championship, Eredivisie, Pro League), Баскетбол (NBA/Евролига/EuroCup/ABA) и Хокей (NHL + SHL/NL/Liiga само за днешния ден в прозорец 0–12 ч.). Приложи Правило №0, провери за междинни мачове в Европа/CHL и отсей само 4–6 мача с ДВОЕН ТРИГЕР и >66% потенциал." + rules,
-    phase2: "Пусни ФАЗА 2 (Снайперски скан • Точки 6–11 • Филтър: " + blk + ") за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ (Двоен тригер + 0 контра-аргументи, без GTD играчи и без Blowout Risk >11.5 т.). Дай ми максимум 1–2 топ линии в диапазона 1.62–1.75 (>66% вероятност) и залог 1.50 U – 1.75 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules,
-    blockB: "Пусни ФАЗА 2 (Само Блок Б • Точки 6–11) за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ на Азиатски корнери, Азиатски картони или Баскетбол Точки+Борби (P+R) при контузен титуляр (само в деня на мача, без Blowout Risk >11.5 т.). Линии 1.62–1.75 (>66%, до 1.80 за Props) и залог 1.00 U – 1.50 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules
-  };
-  if (navigator.clipboard) { navigator.clipboard.writeText(p[mode]).then(function() { alert("✅ Копирано! 1 Unit = " + unitEur + " €"); }); }
-  else { prompt("Копирай:", p[mode]); }
+  if (mode === 'phase1') return "Пусни ФАЗА 1 (Точки 1–5 • Хирургически режим v3.2) за следващите 5 ДНИ (120 ч.) във Футбол (топ лиги + 2. Bundesliga, Championship, Eredivisie, Pro League), Баскетбол (NBA/Евролига/EuroCup/ABA) и Хокей (NHL + SHL/NL/Liiga само за днешния ден в прозорец 0–12 ч.). Приложи Правило №0, провери за междинни мачове в Европа/CHL и отсей само 4–6 мача с ДВОЕН ТРИГЕР и >66% потенциал." + rules;
+  if (mode === 'phase2') return "Пусни ФАЗА 2 (Снайперски скан • Точки 6–11 • Филтър: " + blk + ") за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ (Двоен тригер + 0 контра-аргументи, без GTD играчи и без Blowout Risk >11.5 т.). Дай ми максимум 1–2 топ линии в диапазона 1.62–1.75 (>66% вероятност) и залог 1.50 U – 1.75 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules;
+  return "Пусни ФАЗА 2 (Само Блок Б • Точки 6–11) за: " + matches + ". Търси само ЧИСТИ ЗАЛОЗИ на Азиатски корнери, Азиатски картони или Баскетбол Точки+Борби (P+R) при контузен титуляр (само в деня на мача, без Blowout Risk >11.5 т.). Линии 1.62–1.75 (>66%, до 1.80 за Props) и залог 1.00 U – 1.50 U спрямо банка " + db.bank.toFixed(2) + " € (1 Unit = " + unitEur + " €)." + rules;
 }
-
 function addB() {
   var m = document.getElementById('in-m').value.trim();
   if (!m) return;
