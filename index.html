@@ -143,16 +143,16 @@ function go(t, btn) {
   document.querySelectorAll('.n-btn').forEach(e => e.classList.remove('active'));
   document.getElementById('t-' + t).classList.add('active'); btn.classList.add('active');
 }
-
 function buildPrompt(mode) {
-  var unitEur = getUnitSize(db.bank).toFixed(2), matches = document.getElementById('m-in').value.trim();
-  var a = document.getElementById('c-a').checked, b = document.getElementById('c-b').checked;
-  var blk = (a && b) ? "Block A and Block B" : (a ? "Block A ONLY" : "Block B ONLY");
-  if (mode === 'phase1' || mode === 'blockB') {
-    var focus = mode === 'blockB' ? "Block B ONLY (Corners, Cards, NBA P+R with OUT starter and spread <= 11.5)" : blk;
-    return `You are a quantitative sports betting analyst (Surgical Mode v3.2). Use Google Search for real upcoming fixtures (next 120h Football/Basketball; today 0-12h European Hockey) and up-to-date stats. Focus: ${focus}. Target Odds: 1.60 - 1.80. Return ONLY a valid JSON array of 6-10 candidates (no markdown, no extra text): [{"match":"Team A - Team B (Date/Time)","sport":"football","block":"Block A","marketType":"team_goals","marketLabel":"Exact market and line","line":1.5,"odds":1.70,"metrics":{"teamXG":1.85,"oppXGA":1.55,"isHome":true,"team2HxG":1.1,"opp2HxGA":0.9,"team1HxG":0.95,"opp1HxG":0.45,"teamCornersFor":6.4,"teamCornersAgainst":4.2,"oppCornersFor":5.1,"oppCornersAgainst":5.8,"teamCards":2.3,"oppCards":2.6,"refereeAvgCards":4.8,"isDerbyOrKnockout":false,"seasonAvgPR":38.5,"usageBoostPct":0.12,"oppDefRatingFactor":1.05,"spread":-4.5,"teamAvg":116.4,"oppAllowed":115.8},"doubleTrigger":"2 confirmed triggers"}]. Allowed marketType: team_goals, 2h_over1, 1h_ah0, corners, cards, nba_pr, team_totals.`;
+  var unitEur = getUnitSize(db.bank).toFixed(2);
+  var a = document.getElementById('c-a') ? document.getElementById('c-a').checked : true;
+  var b = document.getElementById('c-b') ? document.getElementById('c-b').checked : true;
+  var blk = (a && b) ? "Block A and Block B" : (a ? "Block A" : "Block B");
+  if (mode === 'phase1' || mode === 'blockA' || mode === 'blockB') {
+    var focus = mode === 'blockB' ? "Block B" : (mode === 'blockA' ? "Block A" : blk);
+    return 'You are a quantitative sports betting analyst (Surgical Mode v3.2). Use Google Search for real upcoming fixtures (next 120h Football/Basketball; today 0-12h European Hockey) and verified up-to-date stats. Focus: ' + focus + '. Target Odds: 1.60 - 1.80. Internally evaluate each candidate using strict quantitative metrics (teamXG, oppXGA, 1H/2H xG splits, corners, cards, referee avg, NBA usage/defensive rating, and +EV >= 4% with >= 66% win probability). DO NOT print any JSON or code in your response. Output ONLY a clean, human-readable English report of the 6-10 highest-value picks grouped by sport, showing for each: Match & Date/Time, Exact Market & Line, Odds, Estimated Probability & +EV%, and 2 concise statistical triggers.';
   }
-  return `Run PHASE 2 (Sniper Deep Audit v3.2) for:\n${matches}\nVerify via Google Search: lineups, injuries, referee, line movement. 1 Unit = ${unitEur} €. Recommend exact stake (1.0 - 2.5u) ONLY for selections passing final audit.`;
+  return 'Run PHASE 2 (Sniper Deep Audit) on these candidates using Google Search for latest lineups, injuries, and referee assignments. Internally calculate exact edge and Kelly/Unit sizing (1 Unit = ' + unitEur + ' EUR), and present ONLY a clean, human-readable English report with final verdicts and recommended stakes:\n' + document.getElementById('m-in').value;
 }
 async function runAI(mode) {
   var outDiv = document.getElementById('ai-res');
